@@ -627,3 +627,9 @@ LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 pnpm exec expo run:ios --configuration Relea
 - **購買失敗診斷碼（已於送審前拿掉畫面上的顯示，現只在開發版寫 console）**：`purchases.ts` 記錄最近一次失敗原因（`no-key`、`no-current-offering`、`offering-has-no-packages(store-returned-no-product)`、`no-lifetime-package`、`purchase-error:<code>` 等），`punpack.tsx` 在「目前無法購買／購買失敗」提示底部顯示「原因代碼」。目的是查實機「目前無法購買」的原因；查清楚、購買流程確認可用後，可以拿掉畫面上的代碼（`getPurchaseDiagnostic` 可留作 log 用）。
 - **OTA 會弄丟 EXPO_PUBLIC_* 的問題（已修）**：EAS build 的 JS 會帶雲端 production 環境變數，但 OTA 的 JS 是在本機打包，本機 `.env`／`.env.local` 沒有 `EXPO_PUBLIC_RC_*`、`EXPO_PUBLIC_ADMOB_REWARDED_*`，所以從 OTA TEST 001 起，所有 OTA bundle 都沒有 RevenueCat key 與廣告單元 ID（實機買斷顯示 `no-key`，獎勵廣告同樣會失效）。`scripts/ota.mjs` 的 `publish` 現在會先用 `eas env:list production` 讀這 4 個變數（不印值、缺任何一個就中止），並用 `expo export` 實測：載入後 Hermes bundle 找得到 iOS 的 RC key 與 AdMob ID，沒載入則找不到。
 - **內購商品審查截圖**：`store/screenshots/iap-review/punpack-paywall-1290x2796.jpg`（新版付費牆亮色，JPEG 去掉透明通道）。已於 2026-11-04 上傳到 App Store Connect 內購商品頁的「審查資訊 → 截圖」取代舊圖。注意：原本 1206×2622 的版本上傳後一直卡在「正在處理」，改成 1290×2796 才處理成功。
+
+## Apple 2.5.4 退件：關掉背景音訊（2026-11-10）
+- Apple 回報 Info.plist 宣告了 `UIBackgroundModes: audio` 但找不到需要持續播放的功能。原因：`expo-audio` 外掛的 `enableBackgroundPlayback` 預設為 true，會自動加上 iOS 的 `audio` 背景模式與 Android 的前景服務。
+- 修正：`app.json` 的 expo-audio 外掛加 `"enableBackgroundPlayback": false`，並移除 `android.permissions` 裡明列的 `FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_MEDIA_PLAYBACK`（App 只播很短的假名發音，不需要背景播放）。
+- 驗證：用沒有 `ios/` 的乾淨副本跑 `expo config --type introspect`（專案裡既有的 `ios/` 會讓 introspect 沿用舊 Info.plist，不能直接在專案目錄驗證）：加上設定後 iOS `UIBackgroundModes` 為空、Android 權限不含前景服務；不加則是 `['audio']`。
+- 這是原生設定變更，需要新的 build（build 9）；已經送審的 build 8 與已上傳的 Android `.aab` 仍帶著舊設定。
