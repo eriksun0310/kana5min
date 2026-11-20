@@ -65,7 +65,7 @@ export const PTALK_APPS: PtalkApp[] = [
     group: 'jp',
     iosUrl: apple('6827398112'),
     androidUrl: play('com.ptalk.kana5min'),
-    released: false,
+    released: true, // 已上架（Android 2026-11-06、iOS 2026-11）
   },
   {
     id: 'koko',
