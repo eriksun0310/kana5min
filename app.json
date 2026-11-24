@@ -3,6 +3,7 @@
     "name": "諧音五十音",
     "slug": "kana5min",
     "version": "1.0.0",
+    "platforms": ["ios", "android"],
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "kana5min",
