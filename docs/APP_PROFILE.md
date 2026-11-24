@@ -1,5 +1,5 @@
 # 諧音五十音 App 檔案
-最後更新：2026-11-05｜版本：1.0.0（app.json）｜Bundle ID：com.ptalk.kana5min（iOS、Android 相同）
+最後更新：2026-11-24｜版本：1.0.0（app.json）｜Bundle ID：com.ptalk.kana5min（iOS、Android 相同）
 
 > 以程式碼為準盤點。商店上架名稱「日文五十音｜白爛諧音記憶法」（`store/app-store.md`），手機上顯示「諧音五十音」（`app.json` name）。
 
@@ -112,5 +112,5 @@
 
 ## 官網用 JSON
 ```json
-{"id":"kana5min","name":"諧音五十音","tagline":"台灣人專屬的平假名片假名諧音記憶法","language":"jp","stages":["零基礎"],"skills":["認字","手寫","聽力"],"audience":"完全沒學過日文、要從平假名與片假名開始的台灣人；已認得假名的人請改用壽司日檢","features":[{"title":"每日學新字","desc":"每輪 3 個新字，看與聽、筆順動畫、描寫練習，間隔複習幫你記住","paid":false},{"title":"五十音表與發音","desc":"平假名、片假名各 104 個，附一般與慢速發音","paid":false},{"title":"多種測驗與練習","desc":"看字選音、聽音選字、遮一半猜字、默寫、讀外來語、自動練習","paid":false},{"title":"掉字歸類遊戲","desc":"六關由易到難，把掉下來的假名分到正確的籃子","paid":false},{"title":"易混淆字對比","desc":"18 組長得像的字並排比較，答錯自動累計","paid":false},{"title":"長音、促音、拗音","desc":"拍數方塊加最小對立詞，聽音二選一","paid":false},{"title":"好笑記憶包","desc":"64 句中文諧音梗；あ行、か行免費，其餘看廣告解鎖或買斷","paid":true},{"title":"每日提醒","desc":"本機通知，練過的日子不打擾","paid":false},{"title":"學完推薦下一款","desc":"學完五十音後推薦壽司日檢，設定頁列出更多 PTalk App 並可開 PTalk 學習地圖","paid":false},{"title":"評分、分享與推廣夥伴","desc":"設定頁可直接給五星好評、推薦給朋友，或加入推廣夥伴計畫賺分潤","paid":false}],"counts":[{"label":"假名","value":208},{"label":"筆順資料","value":151},{"label":"例字與外來語","value":291},{"label":"預錄音檔","value":998},{"label":"易混淆字組","value":18},{"label":"諧音梗","value":64}],"pricing":"免費下載；好笑記憶包可看獎勵廣告逐步解鎖，或一次買斷（價格以商店為準，備用顯示 NT$90）","prev":[],"next":["壽司日檢"],"updated":"2026-11-05"}
+{"id":"kana5min","name":"諧音五十音","tagline":"台灣人專屬的平假名片假名諧音記憶法","language":"jp","stages":["零基礎"],"skills":["認字","手寫","聽力"],"audience":"完全沒學過日文、要從平假名與片假名開始的台灣人；已認得假名的人請改用壽司日檢","features":[{"title":"每日學新字","desc":"每輪 3 個新字，看與聽、筆順動畫、描寫練習，間隔複習幫你記住","paid":false},{"title":"五十音表與發音","desc":"平假名、片假名各 104 個，附一般與慢速發音","paid":false},{"title":"多種測驗與練習","desc":"看字選音、聽音選字、遮一半猜字、默寫、讀外來語、自動練習","paid":false},{"title":"掉字歸類遊戲","desc":"六關由易到難，把掉下來的假名分到正確的籃子","paid":false},{"title":"易混淆字對比","desc":"18 組長得像的字並排比較，答錯自動累計","paid":false},{"title":"長音、促音、拗音","desc":"拍數方塊加最小對立詞，聽音二選一","paid":false},{"title":"好笑記憶包","desc":"64 句中文諧音梗；あ行、か行免費，其餘看廣告解鎖或買斷","paid":true},{"title":"每日提醒","desc":"本機通知，練過的日子不打擾","paid":false},{"title":"學完推薦下一款","desc":"學完五十音後推薦壽司日檢，設定頁列出更多 PTalk App 並可開 PTalk 學習地圖","paid":false},{"title":"評分、分享與推廣夥伴","desc":"設定頁可直接給五星好評、推薦給朋友，或加入推廣夥伴計畫賺分潤","paid":false}],"counts":[{"label":"假名","value":208},{"label":"筆順資料","value":151},{"label":"例字與外來語","value":291},{"label":"預錄音檔","value":998},{"label":"易混淆字組","value":18},{"label":"諧音梗","value":64}],"pricing":"免費下載；好笑記憶包可看獎勵廣告逐步解鎖，或一次買斷（價格以商店為準，備用顯示 NT$90）","prev":[],"next":["壽司日檢"],"updated":"2026-11-24"}
 ```
