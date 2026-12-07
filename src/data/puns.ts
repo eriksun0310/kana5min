@@ -92,6 +92,8 @@ export const VOICED_PUNS: Readonly<Record<string, string>> = {
   'h-pu': 'ぷ（噗）！笑到噴出來！🤣',
   'h-pe': 'ぺ（呸）！好難吃！🤮',
   'h-po': 'ぽ（破）產了 💸',
+  'h-kyo': 'きょ（叫）你不要吵 🔊 （台語）',
+  'h-sha': '你供しゃ（蝦）小？ 🦐 （台語）',
   'h-cha': 'ちゃ（茶）來了！🧋',
   'h-chu': 'ちゅ（啾）～親一下！😘',
   'h-nyu': 'にゅ（牛）奶一杯！🥛',
