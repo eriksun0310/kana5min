@@ -1,6 +1,8 @@
+import Constants from 'expo-constants';
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { byId, punFor, soundOf } from '../data';
+import { CONTACT_EMAIL, punSubmitMailto } from '../logic/help';
 import { punCardState } from '../logic/punUnlock';
 import { useSettingsStore } from '../store/settingsStore';
 import { useTheme } from '../theme/useTheme';
@@ -29,7 +31,34 @@ export function PunCard({ kanaId, style, compact }: PunCardProps) {
 
   const sound = soundOf(kanaId);
   const pun = punFor(kanaId);
-  if (!sound || !pun) return null;
+  if (!sound) return null;
+  if (!pun) {
+    // 精簡版面空間擠，不顯示投稿卡
+    if (compact) return null;
+    const char = byId(kanaId)?.char ?? '';
+    const submit = async () => {
+      try {
+        await Linking.openURL(punSubmitMailto(char, Constants.expoConfig?.version ?? '1.0.0'));
+      } catch {
+        Alert.alert('無法開啟', `請直接寄信到 ${CONTACT_EMAIL}`);
+      }
+    };
+    return (
+      <View testID="pun-submit-card" style={[styles.submit, { borderColor: t.accentText, backgroundColor: t.surface }, style]}>
+        <Text style={[styles.title, { color: t.accentText }]}>這個字還沒有諧音</Text>
+        <Text style={[styles.submitBody, { color: t.muted }]}>想到好笑的了嗎？投稿給我們，被採用會公開感謝你。</Text>
+        <Pressable
+          testID="pun-submit"
+          accessibilityRole="button"
+          accessibilityLabel="投稿我的諧音"
+          onPress={submit}
+          style={({ pressed }) => [styles.cta, styles.submitCta, { backgroundColor: t.accentSoft, opacity: pressed ? 0.85 : 1 }]}
+        >
+          <Text style={[styles.ctaText, { color: t.accentText }]}>投稿我的諧音</Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   const open = punCardState(sound, { purchased, unlocked }) === 'unlocked';
   const script = byId(kanaId)?.script ?? 'hiragana';
@@ -94,6 +123,9 @@ const styles = StyleSheet.create({
   compactRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8 },
   barsCompact: { flex: 1, marginTop: 0, gap: 7 },
   ctaCompact: { marginTop: 0, minHeight: 36, paddingHorizontal: 14 },
+  submit: { borderWidth: 1, borderStyle: 'dashed', borderRadius: 16, padding: 14 },
+  submitBody: { fontSize: 13, lineHeight: 20, marginTop: 4 },
+  submitCta: { marginTop: 10 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { fontSize: 12, fontWeight: '700' },
   body: { fontSize: 15, lineHeight: 23, marginTop: 4 },

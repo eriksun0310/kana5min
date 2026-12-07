@@ -38,3 +38,10 @@ export function reportMailto(info: ReportInfo): string {
 export function contactMailto(): string {
   return `mailto:${CONTACT_EMAIL}`;
 }
+
+/** 諧音投稿的信件網址：主旨帶假名，內文只有一行待填的諧音與 App 版本（不含學習進度）。 */
+export function punSubmitMailto(char: string, appVersion: string): string {
+  const subject = `諧音投稿：${char}`;
+  const body = `我的諧音：\n\n---\nApp 版本：${appVersion}`;
+  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}

@@ -2,7 +2,7 @@ import type { Progress } from '../../data/types';
 import { justLearnedIds, learnedToday, learnedTooFast, LEARN_FAST_THRESHOLD } from '../justLearned';
 import { buildFocusPractice } from '../confusion';
 import { seionOrder } from '../../data';
-import { contactMailto, FAQ, reportMailto } from '../help';
+import { contactMailto, FAQ, punSubmitMailto, reportMailto } from '../help';
 
 const NOW = new Date(2026, 10, 2, 15, 0, 0).getTime();
 const HOUR = 3600_000;
@@ -76,5 +76,14 @@ describe('幫助與聯絡', () => {
   it('常見問題 key 不重複、內容不空', () => {
     expect(new Set(FAQ.map((f) => f.key)).size).toBe(FAQ.length);
     expect(FAQ.every((f) => f.q && f.a)).toBe(true);
+  });
+});
+
+describe('punSubmitMailto', () => {
+  it('主旨帶假名，內文含版本且不含學習進度', () => {
+    const url = punSubmitMailto('け', '1.2.3');
+    expect(url.startsWith('mailto:connect.ptalk@gmail.com?')).toBe(true);
+    expect(decodeURIComponent(url)).toContain('subject=諧音投稿：け');
+    expect(decodeURIComponent(url)).toContain('App 版本：1.2.3');
   });
 });
