@@ -73,7 +73,7 @@ export const VOICED_PUNS: Readonly<Record<string, string>> = {
   'h-ga': '有夠が（尬）的 😅',
   'h-gi': 'ぎ（奇）怪，我的鑰匙呢？ 🔑',
   'h-gu': 'ぐ（咕）～肚子好餓！🍚',
-  'h-ge': 'げ（給）我一杯水 💧',
+  'h-ge': 'げ（給）我一杯忘情水 🍶',
   'h-go': 'ご（夠）了啦！ 🛑',
   'h-za': 'ざ（炸）雞最好吃！🍗',
   'h-ji': 'じ（錢）拿來！💰（台語）',
