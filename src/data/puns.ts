@@ -81,6 +81,7 @@ export const VOICED_PUNS: Readonly<Record<string, string>> = {
   'h-zo': 'ぞ（走）啦！要遲到了！🏃（台語）',
   'h-da': 'だ（大）家好！👋',
   'h-di': 'ぢ（雞）湯來一碗 🍲',
+  'h-du': 'づ（住）在台北好貴 🏠💸',
   'h-do': 'ど（多）吃一點啦！🍚',
   'h-bi': 'び（鼻）子好癢！👃',
   'h-bu': 'ぶ（不）要吵啦！🤫',

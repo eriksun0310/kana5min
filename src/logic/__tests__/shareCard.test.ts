@@ -27,7 +27,7 @@ describe('buildShareCard', () => {
     expect(c.segments.map((s) => s.text).join('')).toContain('你是在ク（哭）喔？');
   });
   it('沒有諧音句的字回傳 undefined', () => {
-    for (const id of ['h-zu', 'h-du', 'h-de', 'h-ba', 'h-kya', 'nope']) {
+    for (const id of ['h-zu', 'h-de', 'h-ba', 'h-kya', 'nope']) {
       expect(buildShareCard(id, 'light')).toBeUndefined();
     }
   });

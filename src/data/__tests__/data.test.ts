@@ -238,7 +238,7 @@ describe('好笑記憶包諧音梗（puns）', () => {
       }
       expect(VOICED_PUNS['h-ji']).toContain('じ（錢）');
       expect(VOICED_PUNS['h-di']).toContain('ぢ（雞）');
-      expect(VOICED_PUNS['h-du']).toBeUndefined();
+      expect(VOICED_PUNS['h-du']).toContain('づ（住）');
     });
 
     it('目前 ✅ 的句子都收進來（ざ じ ぜ ぞ ど び ぶ べ ちゃ ちゅ じゃ）', () => {
