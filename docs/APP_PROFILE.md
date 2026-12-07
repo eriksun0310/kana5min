@@ -40,7 +40,7 @@
 | 特殊音教學與練習 | 長音、促音、拗音：拍數方塊＋最小對立詞聽音二選一（每類 6 題） | 免費 | 兩者 | `app/special/[kind].tsx`、`app/special-quiz.tsx`、`src/data/specialSounds.ts` |
 | 好笑記憶包（諧音梗） | 每個假名一句中文諧音梗；あ行、か行免費，其餘看獎勵廣告解鎖 3 個讀音，或買斷全部 | 部分付費 | 兩者 | `src/data/puns.ts`、`src/components/PunCard.tsx`、`src/logic/punUnlock.ts`、`app/puns.tsx`、`app/punpack.tsx` |
 | 諧音梗分享 | 把諧音梗做成圖片，透過系統分享面板分享 | 免費（需先解鎖該句） | 兩者 | `src/components/PunShareButton.tsx`、`src/components/PunCard.tsx:42` |
-| 諧音投稿 | 沒有諧音的假名詳情頁顯示提示卡，按下開信（收件人 connect.ptalk@gmail.com，主旨「諧音投稿：假名」，內文只附 App 版本）給我們投稿 | 免費 | 兩者 | `src/components/PunCard.tsx`、`src/logic/help.ts`（`punSubmitMailto`） |
+| 諧音投稿 | 沒有諧音的假名（拗音除外）詳情頁顯示提示卡，按下開信（收件人 connect.ptalk@gmail.com，主旨「諧音投稿：假名」，內文只附 App 版本）給我們投稿 | 免費 | 兩者 | `src/components/PunCard.tsx`、`src/logic/help.ts`（`punSubmitMailto`） |
 | 每日提醒與召回通知 | 本機通知，滾動排 7 天；3、7 天沒開 App 召回；練過的日子不打擾 | 免費 | 兩者（權限行為各平台不同，待確認） | `src/notifications/reminder.ts`、`app/(tabs)/settings.tsx:173` |
 | 畢業紀念 | 平假名與片假名清音都學完後顯示統計（真實已學數、練習天數） | 免費 | 兩者 | `app/graduate.tsx`、`src/logic/graduate.ts` |
 | 學完推薦下一款 App | 畢業頁帶到推薦卡（目前推薦壽司日檢，圖示＋一句話＋「去下載」，可關閉）；iOS 開 App Store、Android 開 Google Play。名單與 `released` 開關集中在 `src/content/ptalkApps.ts`（壽司轉珠已備好但隱藏） | 免費 | 兩者 | `app/next.tsx`、`src/content/ptalkApps.ts`、`src/components/PtalkAppIcon.tsx` |
@@ -85,7 +85,7 @@
 | 項目 | 狀態 | 出處 |
 |---|---|---|
 | 抓錯字（spoterr）題型 | 旗標 `SPOT_ERROR_IN_PRACTICE = false`，不進自動練習；詞庫待核可（`words-spot-error.md`）；只在開發版可看 | `src/data/spotErrorWords.ts:10`、`src/logic/spotError.ts:48` |
-| 諧音梗：ず、で、ば，與 26 個拗音 | 沒有句子；詳情頁等畫面顯示「這個字還沒有諧音」投稿卡（拗音是否顯示待定） | `kana-puns-dakuon-yoon.md` |
+| 諧音梗：ず、で、ば，與 26 個拗音 | 沒有句子；ず、で、ば 在詳情頁等畫面顯示「這個字還沒有諧音」投稿卡；拗音先不顯示 | `kana-puns-dakuon-yoon.md` |
 | 除錯選單與開發進度預設（`kana5min://debug`、分享卡預覽、掉字／測驗 DEV 按鈕） | 只在 `__DEV__`，正式版重導回首頁 | `app/debug.tsx`、`app/share-preview.tsx`、`src/dev/` |
 | 各入口第一次進入的說明彈窗 | 已和使用者確認先不做（每行有一句說明、首頁有「？」面板） | `PROGRESS.md` |
 

@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import React, { useState } from 'react';
 import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { byId, punFor, soundOf } from '../data';
+import { byId, punFor, showsPunSubmitCard, soundOf } from '../data';
 import { CONTACT_EMAIL, punSubmitMailto } from '../logic/help';
 import { punCardState } from '../logic/punUnlock';
 import { useSettingsStore } from '../store/settingsStore';
@@ -33,8 +33,8 @@ export function PunCard({ kanaId, style, compact }: PunCardProps) {
   const pun = punFor(kanaId);
   if (!sound) return null;
   if (!pun) {
-    // 精簡版面空間擠，不顯示投稿卡
-    if (compact) return null;
+    // 精簡版面空間擠、拗音缺的太多（還沒補完），都不顯示投稿卡
+    if (compact || !showsPunSubmitCard(kanaId)) return null;
     const char = byId(kanaId)?.char ?? '';
     const submit = async () => {
       try {

@@ -169,3 +169,9 @@ export function punFor(kanaId: string): string | undefined {
   if (!sound) return undefined;
   return kanaId.startsWith('k-') ? punOfSoundKatakana(sound) : punOfSound(sound);
 }
+
+/** 沒有諧音時是否顯示「投稿」提示卡：拗音缺的太多（還沒補完），先不顯示。 */
+export function showsPunSubmitCard(kanaId: string): boolean {
+  const k = BY_ID.get(kanaId);
+  return !!k && k.kind !== 'youon' && !punFor(kanaId);
+}

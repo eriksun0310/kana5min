@@ -6,6 +6,7 @@ import {
   confusionGroupId,
   exampleWordOf,
   FREE_SOUNDS,
+  showsPunSubmitCard,
   hintFor,
   isFreeSound,
   kanaOfKind,
@@ -158,6 +159,15 @@ describe('好笑記憶包諧音梗（puns）', () => {
     expect(PUN_COUNT).toBe(46 + Object.keys(VOICED_PUNS).length);
     for (const s of ['ke', 'tsu', 'hi', 'he']) expect(PUNS[s]).toBeTruthy();
     expect(PUNS.fu).toBeTruthy();
+  });
+
+  it('投稿卡：沒有諧音的清音／濁音顯示，拗音先不顯示，已有諧音的不顯示', () => {
+    expect(showsPunSubmitCard('h-zu')).toBe(true);
+    expect(showsPunSubmitCard('k-ba')).toBe(true);
+    expect(showsPunSubmitCard('h-kya')).toBe(false);
+    expect(showsPunSubmitCard('k-sho')).toBe(false);
+    expect(showsPunSubmitCard('h-ke')).toBe(false);
+    expect(showsPunSubmitCard('nope')).toBe(false);
   });
 
   it('保留 kana-puns.md 的 emoji', () => {
