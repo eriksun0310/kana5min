@@ -28,6 +28,7 @@ export const PUNS: Readonly<Record<string, string>> = {
   ka: '我的か （腳） 麻掉了啦！🦶 （台語）',
   ki: '你是 き（起）笑喔？（台語）',
   ku: '你是在く（哭）喔？ 🥹',
+  ke: '這樣け（可）以嗎？ 🙋',
   ko: '你很こ（摳）憐欸！🥺 （台語）',
   sa: 'さ（殺）小？ 🤨 （台語）',
   shi: 'し（洗）勒靠喔 🥲❓（台語）',
@@ -36,6 +37,7 @@ export const PUNS: Readonly<Record<string, string>> = {
   so: 'そ（說）好的幸福呢？ 💔',
   ta: 'た（他）馬的！ 😤',
   chi: 'ち（去）你的啦！ 😤',
+  tsu: '被つ（刺）到了啦！ 🌵',
   te: 'て（拿）來！這個我先看到的！ ✋ （台語）',
   to: 'と（偷）偷喜歡我就直說！ ❤️',
   na: 'な（哪）有可能！ 😱',
@@ -44,7 +46,9 @@ export const PUNS: Readonly<Record<string, string>> = {
   ne: '哪會按ね（餒）？ 🤔💭',
   no: 'の（NO）！我不要！ 🙅‍♀️',
   ha: 'は（哈）囉？你是不是忘記帶腦？ 🤨🧠',
+  hi: 'ひ（嘻）嘻，被我騙到了 🤭',
   fu: 'ふ（服）了你，真的沒救了！ 🤦‍♀️',
+  he: 'へ（黑）眼圈又加深了 🐼',
   ho: 'ほ（齁）！我的假日又沒了！ 😭📅',
   ma: 'ま（媽）的！又要加班！ 🤡',
   mi: '氣到 み（咪）咪冒冒！ 😤💨 （台語）',
@@ -66,12 +70,17 @@ export const PUNS: Readonly<Record<string, string>> = {
 
 /** 濁音、半濁音、拗音：平假名 kana id（h-ga、h-kya…）→ 平假名諧音句（romaji 會重複，所以不用讀音當 key）。 */
 export const VOICED_PUNS: Readonly<Record<string, string>> = {
+  'h-ga': '有夠が（尬）的 😅',
+  'h-gi': 'ぎ（奇）怪，我的鑰匙呢？ 🔑',
   'h-gu': 'ぐ（咕）～肚子好餓！🍚',
+  'h-ge': 'げ（給）我一杯水 💧',
+  'h-go': 'ご（夠）了啦！ 🛑',
   'h-za': 'ざ（炸）雞最好吃！🍗',
   'h-ji': 'じ（錢）拿來！💰（台語）',
   'h-ze': 'ぜ（這）個多少錢？💰（台語）',
   'h-zo': 'ぞ（走）啦！要遲到了！🏃（台語）',
   'h-da': 'だ（大）家好！👋',
+  'h-di': 'ぢ（雞）湯來一碗 🍲',
   'h-do': 'ど（多）吃一點啦！🍚',
   'h-bi': 'び（鼻）子好癢！👃',
   'h-bu': 'ぶ（不）要吵啦！🤫',
@@ -81,6 +90,7 @@ export const VOICED_PUNS: Readonly<Record<string, string>> = {
   'h-pi': 'ぴ（披）薩吃到飽！🍕',
   'h-pu': 'ぷ（噗）！笑到噴出來！🤣',
   'h-pe': 'ぺ（呸）！好難吃！🤮',
+  'h-po': 'ぽ（破）產了 💸',
   'h-cha': 'ちゃ（茶）來了！🧋',
   'h-chu': 'ちゅ（啾）～親一下！😘',
   'h-nyu': 'にゅ（牛）奶一杯！🥛',
@@ -91,7 +101,7 @@ export const VOICED_PUNS: Readonly<Record<string, string>> = {
 };
 // <gen-puns:end>
 
-/** 免費讀音：あ行與か行（10 個；け 目前沒有句子）。 */
+/** 免費讀音：あ行與か行（10 個）。 */
 export const FREE_SOUNDS: readonly string[] = ['a', 'i', 'u', 'e', 'o', 'ka', 'ki', 'ku', 'ke', 'ko'];
 
 /** 目前收錄的諧音梗總數（清音 + 濁音／半濁音／拗音）。 */

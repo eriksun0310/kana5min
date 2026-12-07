@@ -32,10 +32,9 @@ describe('nextUnlockBatch', () => {
     expect(nextUnlockBatch('sa', ['shi'])).toEqual(['sa', 'su', 'se']);
   });
 
-  it('跳過沒有諧音的字（つ 沒有句子）', () => {
-    // た行：た ち つ(無) て と
-    expect(nextUnlockBatch('chi', [])).toEqual(['chi', 'te', 'to']);
-    expect(nextUnlockBatch('ta', [])).toEqual(['ta', 'chi', 'te']);
+  it('清音都有諧音，依五十音順序接下去', () => {
+    expect(nextUnlockBatch('chi', [])).toEqual(['chi', 'tsu', 'te']);
+    expect(nextUnlockBatch('ta', [])).toEqual(['ta', 'chi', 'tsu']);
   });
 
   it('跨行：そ之後接た行', () => {
@@ -58,8 +57,8 @@ describe('nextUnlockBatch', () => {
     expect(nextUnlockBatch('ku', [])).toEqual(['sa', 'shi']);
   });
 
-  it('點到沒有諧音的字（け、つ、ひ）不算在內', () => {
-    expect(nextUnlockBatch('tsu', [])).toEqual(['te', 'to']);
+  it('點到的字有諧音就算在內', () => {
+    expect(nextUnlockBatch('tsu', [])).toEqual(['tsu', 'te', 'to']);
   });
 
   it('剩餘不足 3 個時回傳剩下的', () => {
@@ -143,7 +142,7 @@ describe('濁音、半濁音、拗音：只能買斷解鎖', () => {
   });
 
   it('沒有句子的濁音／拗音不顯示卡片；清音的看廣告批次不會混入濁音／拗音', () => {
-    expect(punCardState('h-ga', PAID)).toBe('none');
+    expect(punCardState('h-zu', PAID)).toBe('none');
     for (const s of Object.keys(PUNS)) {
       for (const b of nextUnlockBatch(s, [])) expect(b.startsWith('h-')).toBe(false);
     }

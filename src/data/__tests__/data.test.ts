@@ -153,10 +153,10 @@ describe('單字與「一行學完」', () => {
 describe('好笑記憶包諧音梗（puns）', () => {
   const sounds = Object.keys(PUNS);
 
-  it('清音 42 句：只收 kana-puns.md 標 ✅ 的讀音，け、つ、ひ、へ 不收；濁音／拗音另存 VOICED_PUNS', () => {
-    expect(sounds).toHaveLength(42);
-    expect(PUN_COUNT).toBe(42 + Object.keys(VOICED_PUNS).length);
-    for (const s of ['ke', 'tsu', 'hi', 'he']) expect(PUNS[s]).toBeUndefined();
+  it('清音 46 句：只收 kana-puns.md 標 ✅ 的讀音；濁音／拗音另存 VOICED_PUNS', () => {
+    expect(sounds).toHaveLength(46);
+    expect(PUN_COUNT).toBe(46 + Object.keys(VOICED_PUNS).length);
+    for (const s of ['ke', 'tsu', 'hi', 'he']) expect(PUNS[s]).toBeTruthy();
     expect(PUNS.fu).toBeTruthy();
   });
 
@@ -194,9 +194,9 @@ describe('好笑記憶包諧音梗（puns）', () => {
     for (const s of sounds) expect(PUNS[s]).toContain(byId(`h-${s}`)!.char);
   });
 
-  it('あ行與か行的讀音免費（け 沒有句子）', () => {
+  it('あ行與か行的讀音免費', () => {
     expect(FREE_SOUNDS).toEqual(['a', 'i', 'u', 'e', 'o', 'ka', 'ki', 'ku', 'ke', 'ko']);
-    for (const s of ['a', 'i', 'u', 'e', 'o', 'ka', 'ki', 'ku', 'ko']) expect(PUNS[s]).toBeTruthy();
+    for (const s of ['a', 'i', 'u', 'e', 'o', 'ka', 'ki', 'ku', 'ke', 'ko']) expect(PUNS[s]).toBeTruthy();
     expect(PUNS.sa).toBeTruthy();
     expect(isFreeSound('ku')).toBe(true);
     expect(isFreeSound('sa')).toBe(false);
@@ -220,9 +220,9 @@ describe('好笑記憶包諧音梗（puns）', () => {
     expect(punFor('k-ku')).toBe('你是在ク（哭）喔？ 🥹');
     expect(punFor('k-mo')).toBe('上班不要再 モ（摸）魚了！ 🫳 🐟');
     expect(punFor('k-yu')).toBe('愛老虎ユ！ 🐯');
-    expect(punFor('h-ga')).toBeUndefined(); // が 還沒有句子
-    expect(punFor('h-ke')).toBeUndefined();
-    expect(punFor('h-tsu')).toBeUndefined();
+    expect(punFor('h-zu')).toBeUndefined(); // ず 還沒有句子
+    expect(punFor('h-ke')).toContain('け（可）');
+    expect(punFor('k-tsu')).toContain('ツ（刺）');
   });
 
   describe('濁音、半濁音、拗音（VOICED_PUNS）', () => {
@@ -237,7 +237,7 @@ describe('好笑記憶包諧音梗（puns）', () => {
         expect(VOICED_PUNS[id]).toContain(byId(id)!.char);
       }
       expect(VOICED_PUNS['h-ji']).toContain('じ（錢）');
-      expect(VOICED_PUNS['h-di']).toBeUndefined();
+      expect(VOICED_PUNS['h-di']).toContain('ぢ（雞）');
       expect(VOICED_PUNS['h-du']).toBeUndefined();
     });
 
@@ -278,9 +278,10 @@ describe('好笑記憶包諧音梗（puns）', () => {
     }
   });
 
-  it('hintFor 改由 puns 供應：あ行、か行（除了け）有，さ行起也有（解鎖與否由 PunCard 決定）', () => {
+  it('hintFor 改由 puns 供應：あ行、か行有，さ行起也有（解鎖與否由 PunCard 決定）', () => {
     expect(hintFor('h-ku')).toBe('你是在く（哭）喔？ 🥹');
-    expect(hintFor('h-ke')).toBeUndefined();
+    expect(hintFor('h-ke')).toContain('け（可）');
+    expect(hintFor('h-zu')).toBeUndefined();
     expect(hintFor('h-sa')).toBe('さ（殺）小？ 🤨 （台語）');
   });
 });
