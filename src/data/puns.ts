@@ -184,8 +184,7 @@ export function punFor(kanaId: string): string | undefined {
   return kanaId.startsWith('k-') ? punOfSoundKatakana(sound) : punOfSound(sound);
 }
 
-/** 沒有諧音時是否顯示「投稿」提示卡：拗音缺的太多（還沒補完），先不顯示。 */
+/** 沒有諧音時是否顯示「投稿」提示卡：只要是已知的假名且沒有句子就顯示。 */
 export function showsPunSubmitCard(kanaId: string): boolean {
-  const k = BY_ID.get(kanaId);
-  return !!k && k.kind !== 'youon' && !punFor(kanaId);
+  return BY_ID.has(kanaId) && !punFor(kanaId);
 }

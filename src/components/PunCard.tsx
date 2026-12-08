@@ -33,7 +33,7 @@ export function PunCard({ kanaId, style, compact }: PunCardProps) {
   const pun = punFor(kanaId);
   if (!sound) return null;
   if (!pun) {
-    // 精簡版面空間擠、拗音缺的太多（還沒補完），都不顯示投稿卡
+    // 精簡版面空間擠，不顯示投稿卡
     if (compact || !showsPunSubmitCard(kanaId)) return null;
     const char = byId(kanaId)?.char ?? '';
     const submit = async () => {

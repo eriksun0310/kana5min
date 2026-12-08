@@ -161,11 +161,12 @@ describe('好笑記憶包諧音梗（puns）', () => {
     expect(PUNS.fu).toBeTruthy();
   });
 
-  it('投稿卡：沒有諧音的清音／濁音顯示，拗音先不顯示，已有諧音的不顯示', () => {
+  it('投稿卡：沒有諧音的濁音／拗音顯示，已有諧音的與未知 id 不顯示', () => {
     expect(showsPunSubmitCard('h-zu')).toBe(true);
     expect(showsPunSubmitCard('k-ba')).toBe(true);
-    expect(showsPunSubmitCard('h-kya')).toBe(false);
-    expect(showsPunSubmitCard('k-sho')).toBe(false);
+    expect(showsPunSubmitCard('h-kya')).toBe(true);
+    expect(showsPunSubmitCard('k-byo')).toBe(true);
+    expect(showsPunSubmitCard('h-sho')).toBe(false);
     expect(showsPunSubmitCard('h-ke')).toBe(false);
     expect(showsPunSubmitCard('nope')).toBe(false);
   });
