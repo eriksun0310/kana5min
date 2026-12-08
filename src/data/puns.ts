@@ -101,7 +101,11 @@ export const VOICED_PUNS: Readonly<Record<string, string>> = {
   'h-hyu': 'ひゅ（咻）！飛過去了！🚀',
   'h-myo': '要去 みょ（廟）裡拜拜！🛕',
   'h-ryu': 'りゅ（流）星許願！🌠',
+  'h-ryo': 'りょ（了）解！🫡',
   'h-ja': 'じゃ（吃）飯啦！🍚（台語諧音）',
+  'h-ju': 'じゅ（酒）喝太多了 🍺',
+  'h-jo': 'じょ（就）是這樣！👍',
+  'h-pyo': 'ぴょ（漂）亮寶貝 💅',
 };
 // <gen-puns:end>
 
