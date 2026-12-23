@@ -15,6 +15,15 @@ export function startDailyAndGo(router: Router, mode: 'push' | 'replace'): void 
   else go({ pathname: '/quiz', params: { mode: 'auto' } });
 }
 
+/** 首頁「先複習 N 個字」：只出到期的字。按下時已經沒有到期字就照一般的每日練習走。 */
+export function startReviewAndGo(router: Router, mode: 'push' | 'replace'): void {
+  const outcome = useSessionStore
+    .getState()
+    .startDaily(currentProgressList(), Date.now(), Math.random, { reviewOnly: true });
+  if (outcome === 'quiz') router[mode]('/quiz');
+  else startDailyAndGo(router, mode);
+}
+
 /**
  * 接續今天存起來的那一輪（首頁「繼續今天的練習」）：回到離開時的畫面；
  * 新字階段從該新字的「看與聽」重新開始，測驗回到離開時的那一題。

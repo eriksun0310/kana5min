@@ -133,9 +133,14 @@ export function buildMaskHalfQuestion(
   const fresh = base.filter((id) => !avoid.has(id));
   const target = pickOne(fresh.length > 0 ? fresh : base, rng);
   const partner = pickOne(members.filter((id) => id !== target), rng);
-  for (const g of shuffle(others, rng)) {
+  // 干擾組先挑學過字多的，組內也先挑學過的
+  const known = (id: string) => (learned.has(id) ? 1 : 0);
+  const knownIn = (g: ConfusableGroup) => g.members.reduce((n, id) => n + known(id), 0);
+  for (const g of shuffle(others, rng).sort((a, b) => knownIn(b) - knownIn(a))) {
     // 同一個字可能屬於好幾組：干擾字不能是目標字或同組的字，選項才不會重複
-    const decoy = shuffle(g.members.filter((id) => byId(id) && !members.includes(id)), rng).slice(0, 2);
+    const decoy = shuffle(g.members.filter((id) => byId(id) && !members.includes(id)), rng)
+      .sort((a, b) => known(b) - known(a))
+      .slice(0, 2);
     if (decoy.length < 2) continue;
     const charOf = (id: string) => byId(id)!.char;
     const sides = decisiveMasks(charOf(target), [partner, ...decoy].map(charOf));

@@ -126,7 +126,7 @@ export function PunUnlockSheet({ visible, sound, script, onClose }: PunUnlockShe
 
           <SecondaryButton
             testID="pun-buy"
-            label={`${price} 全部解鎖・永久免廣告`}
+            label={`${price} 一次解鎖全部`}
             style={styles.buy}
             onPress={buy}
           />

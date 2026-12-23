@@ -10,6 +10,7 @@ import {
   canStart,
   faceOf,
   learnedSyllables,
+  randomRowHint,
   randomSelection,
   recommendedPresets,
   toggleSelection,
@@ -51,7 +52,7 @@ export default function DropSelectScreen() {
   return (
     <Screen>
       <BackHeader title="掉字歸類" onBack={() => router.back()} />
-      <ScrollView style={styles.flex} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView style={styles.flex} contentContainerStyle={[styles.content, !locked && canStart(picked) ? null : { paddingBottom: bottom }]} showsVerticalScrollIndicator={false}>
         <Text style={{ fontSize: 15, lineHeight: 23, color: t.muted }}>
           字會從上面掉下來，把它放進對的籃子。練到不再搞混。
         </Text>
@@ -97,7 +98,7 @@ export default function DropSelectScreen() {
             >
               <View style={styles.flex}>
                 <Text style={{ fontSize: 15, fontWeight: '700', color: t.text }}>隨機</Text>
-                <Text style={{ fontSize: 13, color: t.muted }}>從學過的字抽 4 個</Text>
+                <Text style={{ fontSize: 13, color: t.muted }}>{randomRowHint(learned.length)}</Text>
               </View>
               <Icon name="chevronRight" size={16} color={t.muted} />
             </Pressable>
@@ -134,16 +135,12 @@ export default function DropSelectScreen() {
         )}
       </ScrollView>
 
-      {locked ? null : (
+      {/* 選夠字才出現確認按鈕，不放一顆按不動的大灰按鈕 */}
+      {!locked && canStart(picked) ? (
         <View style={[styles.bottom, { paddingBottom: bottom }]}>
-          <PrimaryButton
-            testID="drop-start-custom"
-            label={canStart(picked) ? `開始（${picked.length} 個字）` : `自己選 ${MIN_PICK}～${MAX_PICK} 個字`}
-            disabled={!canStart(picked)}
-            onPress={() => start(picked)}
-          />
+          <PrimaryButton testID="drop-start-custom" label={`開始（${picked.length} 個字）`} onPress={() => start(picked)} />
         </View>
-      )}
+      ) : null}
 
       <Modal visible={howto} transparent animationType="fade" onRequestClose={() => setHowto(false)}>
         <View testID="drop-howto-sheet" style={[styles.modal, { backgroundColor: t.bg }]} accessibilityViewIsModal>

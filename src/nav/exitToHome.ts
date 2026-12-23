@@ -1,5 +1,6 @@
 import type { useRouter } from 'expo-router';
 import { Alert } from 'react-native';
+import { exitConfirmMessage } from '../logic/sessionSave';
 import { useSessionStore } from '../store/sessionStore';
 
 type Router = ReturnType<typeof useRouter>;
@@ -15,11 +16,11 @@ export function exitToHome(router: Router): void {
 }
 
 /**
- * 流程左上「✕」：確認後回首頁。做到哪會存起來（SRS 不動），首頁按「繼續今天的練習」可以接續；
- * 時間暫停，隔天的存檔作廢。
+ * 流程左上「✕」：確認後回首頁。有進度就存起來（SRS 不動），首頁按「繼續今天的練習」可以接續；
+ * 還沒有進度時確認框會說下次從頭。時間暫停，隔天的存檔作廢。
  */
 export function confirmExitFlow(router: Router): void {
-  Alert.alert('要先離開嗎？', '做到哪會幫你存起來，之後可以從首頁繼續。', [
+  Alert.alert('要先離開嗎？', exitConfirmMessage(useSessionStore.getState()), [
     { text: '繼續練習', style: 'cancel' },
     {
       text: '先離開',

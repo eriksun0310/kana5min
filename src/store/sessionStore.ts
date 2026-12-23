@@ -44,6 +44,7 @@ import {
   type QuizQuestion,
   type Rng,
 } from '../logic/session';
+import { MAX_REVIEW_PER_ROUND } from '../logic/session';
 import { progressList, useProgressStore } from './progressStore';
 import { recordKanaResult } from '../scoring';
 import { clearSavedSession, readSavedSession, writeSavedSession } from './sessionSaveStorage';
@@ -53,11 +54,7 @@ import { useSettingsStore } from './settingsStore';
 export type SessionMode = 'daily' | 'auto' | 'confuse' | 'focus';
 export type SessionPhase = 'learn' | 'quiz';
 
-/** 每輪最多帶入的到期複習字數（其餘留到下一輪，避免一次出太多題） */
-export const MAX_REVIEW_PER_ROUND = 20;
-
-/** 學一個新字的步驟數：看與聽、筆順、描寫 */
-export const STEPS_PER_NEW_KANA = 3;
+export { MAX_REVIEW_PER_ROUND };
 
 export interface SessionResultData {
   mode: SessionMode;
@@ -76,6 +73,13 @@ export interface SessionResultData {
 export type AdvanceOutcome = 'next' | 'timeup' | 'done';
 
 export type StartDailyOutcome = 'learn' | 'quiz' | 'empty';
+
+export interface StartDailyOptions {
+  /** 只複習到期的字，這一輪不學新字（首頁「先複習 N 個字」） */
+  reviewOnly?: boolean;
+}
+
+export type ConfusionPick = { truth: string; picked: string };
 
 export interface SessionState {
   /** 每次開始新的一輪遞增，畫面用來辨認「這一輪是不是我啟動的」 */
@@ -112,7 +116,7 @@ export interface SessionState {
   savedOwner: number | null;
 
   /** 開始每日練習：有新字 → 'learn'；只有複習 → 直接建好題目 'quiz'；都沒有 → 'empty' */
-  startDaily: (allProgress: Progress[], now: number, rng?: Rng) => StartDailyOutcome;
+  startDaily: (allProgress: Progress[], now: number, rng?: Rng, options?: StartDailyOptions) => StartDailyOutcome;
   /**
    * 開始自動練習（see／hear／confuse 混合 10 題）；沒有任何已學字時回傳 false。
    * counts 預設取 progressStore 目前的易混淆答錯次數。
@@ -129,10 +133,13 @@ export interface SessionState {
   startQuestions: (drafts: Omit<QuizQuestion, 'id'>[], now: number) => boolean;
   /** 目前新字的學習步驟都完成了：有下一個新字回 'next'，否則建立題目進入測驗回 'quiz' */
   advanceNew: (rng?: Rng) => 'next' | 'quiz';
-  /** 記錄一題的對錯；答錯時同時把所屬易混淆字組的答錯次數即時寫入 */
-  recordAnswer: (kanaId: string, correct: boolean) => void;
+  /**
+   * 記錄一題的對錯。confusions =「把 truth 當成 picked」的配對，
+   * 同一組的配對即時寫入易混淆字組的答錯次數。
+   */
+  recordAnswer: (kanaId: string, correct: boolean, confusions?: ConfusionPick[]) => void;
   /** 一題有好幾個假名時（念出一串、聽音選字串、找出所有…）：每個假名各自記一筆，整題只算作答一次 */
-  recordAnswers: (perKana: Record<string, boolean>) => void;
+  recordAnswers: (perKana: Record<string, boolean>, confusions?: ConfusionPick[]) => void;
   /** 記錄一題讀外來語的對錯：不更新任何假名的 SRS 與易混淆紀錄 */
   recordLoanwordAnswer: (correct: boolean) => void;
   /** 前進到下一題；已經是最後一題時回傳 false（不動） */
@@ -247,8 +254,8 @@ export const useSessionStore = create<SessionState>()((set, get) => {
   savedOwner: null,
   ...empty,
 
-  startDaily(allProgress, now, rng = Math.random) {
-    const daily = buildDailySession(allProgress, now);
+  startDaily(allProgress, now, rng = Math.random, options = {}) {
+    const daily = buildDailySession(allProgress, now, options.reviewOnly ? { newPerSession: 0 } : {});
     const reviewKanaIds = daily.reviewKanaIds.slice(0, MAX_REVIEW_PER_ROUND);
     if (daily.newKanaIds.length === 0 && reviewKanaIds.length === 0) return 'empty';
     const hasNew = daily.newKanaIds.length > 0;
@@ -374,11 +381,11 @@ export const useSessionStore = create<SessionState>()((set, get) => {
     return 'quiz';
   },
 
-  recordAnswer(kanaId, correct) {
-    get().recordAnswers({ [kanaId]: correct });
+  recordAnswer(kanaId, correct, confusions) {
+    get().recordAnswers({ [kanaId]: correct }, confusions);
   },
 
-  recordAnswers(perKana) {
+  recordAnswers(perKana, confusions = []) {
     const entries = Object.entries(perKana);
     set((s) => {
       const answers = { ...s.answers };
@@ -389,13 +396,15 @@ export const useSessionStore = create<SessionState>()((set, get) => {
     for (const [kanaId, correct] of entries) {
       // 每個假名各自計分（kana_stat）；不影響 SRS
       void recordKanaResult(kanaId, correct);
-      if (!correct) {
-        // 作答當下就寫入易混淆字組的答錯次數，不等一輪結束；寫入失敗不影響作答流程
-        useProgressStore
-          .getState()
-          .recordWrongAnswer(kanaId, Date.now())
-          .catch(() => {});
-      }
+    }
+    // 作答當下就寫入易混淆字組的答錯次數，不等一輪結束；寫入失敗不影響作答流程。
+    // 同一題裡重複的配對只算一次
+    const pairs = new Map(confusions.map((c) => [`${c.truth}|${c.picked}`, c]));
+    for (const c of pairs.values()) {
+      useProgressStore
+        .getState()
+        .recordWrongAnswer(c.truth, c.picked, Date.now())
+        .catch(() => {});
     }
   },
 

@@ -26,13 +26,13 @@ appId: com.ptalk.kana5min
     id: result-item-h-u
 - tapOn:
     id: result-home
-# 回到首頁：已學 3、下一個新字變成え
+# 回到首頁：已學 3、今天的新字學完
 - assertVisible:
     id: stat-learned
 - assertVisible: "3 / 46"
-- assertVisible: え
+- assertVisible: 今天的新字學完了，明天見
 # 關掉 App 再開，進度仍在
 - stopApp
 - launchApp
 - assertVisible: "3 / 46"
-- assertVisible: え
+- assertVisible: 今天的新字學完了，明天見

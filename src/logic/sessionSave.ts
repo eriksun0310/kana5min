@@ -86,6 +86,16 @@ export function hasSessionProgress(s: {
 }
 
 /**
+ * 離開確認框的說明：有可存的進度（跟實際存檔同一個條件）才說會存起來，
+ * 還沒有的話老實講下次從頭。
+ */
+export function exitConfirmMessage(s: Parameters<typeof hasSessionProgress>[0]): string {
+  return hasSessionProgress(s)
+    ? '做到哪會幫你存起來，之後可以從首頁繼續。'
+    : '這一輪剛開始，下次會從第一個字重來。';
+}
+
+/**
  * 時間到之後：把 from 之後還沒作答的「新字題」排到前面（穩定排序）。
  * 新字一定要測驗完才算學會，時間只限制後面的複習題。
  * 回傳新的題目陣列與是否有新字題。

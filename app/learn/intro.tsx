@@ -41,7 +41,7 @@ interface IntroProps {
   snap: LearnSnapshot;
 }
 
-const INTRO_TIP_LINES = ['按喇叭聽發音，旁邊的慢速可以放慢', '拼音會慢慢消失，這樣你記的是字，不是拼音'];
+const INTRO_TIP_LINES = ['按喇叭聽發音，下面的慢速播放可以放慢', '拼音會慢慢消失，這樣你記的是字，不是拼音'];
 
 /** 看與聽第一次的提示氣泡（指向喇叭）；點一下或離開畫面後不再出現 */
 function IntroTip() {
@@ -53,6 +53,23 @@ function IntroTip() {
       testID="coach-intro"
       onDismiss={() => useSettingsStore.getState().setLearnTipSeen('intro')}
     />
+  );
+}
+
+/** 喇叭下方的「慢速播放」（樣式同測驗頁） */
+function SlowPlay({ kanaId }: { kanaId: string }) {
+  const t = useTheme();
+  return (
+    <Pressable
+      testID="play-slow"
+      accessibilityRole="button"
+      accessibilityLabel="慢速播放"
+      onPress={() => playKana(kanaId, { slow: true })}
+      style={styles.slow}
+    >
+      <Icon name="slow" size={16} color={t.muted} />
+      <Text style={[styles.slowLabel, { color: t.muted }]}>慢速播放</Text>
+    </Pressable>
   );
 }
 
@@ -107,6 +124,7 @@ function HiraganaIntro({ kana, snap }: IntroProps) {
             <Icon name="speaker" size={34} color={t.text} />
           </Pressable>
         </View>
+        <SlowPlay kanaId={kana.id} />
         <IntroTip />
       </View>
       <PunCard kanaId={kana.id} style={styles.pun} />
@@ -169,6 +187,7 @@ function KataIntro({ kana, snap }: IntroProps) {
             <Icon name="speaker" size={30} color={t.text} />
           </Pressable>
         </View>
+        <SlowPlay kanaId={kana.id} />
         <IntroTip />
       </View>
       {hira || kana.diffNote ? (
@@ -273,5 +292,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pun: { marginHorizontal: 24, marginBottom: 16 },
+  slow: { minHeight: 36, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  slowLabel: { fontSize: 14 },
   bottom: { paddingHorizontal: 24, paddingBottom: 44 },
 });

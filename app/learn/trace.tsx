@@ -3,7 +3,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import {
   BackHeader,
-  CoachTip,
   Icon,
   FlowHeader,
   PrimaryButton,
@@ -19,7 +18,6 @@ import { canSkipTrace, nextFailCount } from '../../src/logic/traceAttempts';
 import { evaluateTrace } from '../../src/logic/traceShape';
 import { confirmExitFlow } from '../../src/nav/exitToHome';
 import { useSessionStore } from '../../src/store/sessionStore';
-import { useSettingsStore } from '../../src/store/settingsStore';
 import { useTheme } from '../../src/theme/useTheme';
 
 /** 每個新字要描幾次 */
@@ -34,7 +32,6 @@ export default function LearnTrace() {
   const snap = useLearnSnapshot();
   const { width } = useWindowDimensions();
   const kana = snap.kanaId ? byId(snap.kanaId) : undefined;
-  const tipSeen = useSettingsStore((s) => s.learnTipsSeen.trace);
 
   const [attempt, setAttempt] = useState(1);
   const [canvasKey, setCanvasKey] = useState(0);
@@ -93,6 +90,13 @@ export default function LearnTrace() {
     praiseTimer.current = setTimeout(advance, PRAISE_MS);
   };
 
+  // 跳過：不顯示「描得很好」（沒描好不能說好），直接進下一步
+  const skip = () => {
+    if (advancing.current) return;
+    advancing.current = true;
+    advance();
+  };
+
   const onDone = () => {
     if (advancing.current) return;
     const reference = strokesOf(kana.char)?.strokes ?? [];
@@ -135,8 +139,8 @@ export default function LearnTrace() {
         {/* 通過時把標題換成「描得很好」，放在畫布上方，不擋住要描的字 */}
         {praise ? (
           <View style={styles.praiseRow}>
-            <Icon name="check" size={22} color={t.accentText} strokeWidth={3} />
-            <Text testID="trace-praise" style={[styles.title, { color: t.accentText }]}>
+            <Icon name="check" size={22} color={t.correctText} strokeWidth={3} />
+            <Text testID="trace-praise" style={[styles.title, { color: t.correctText }]}>
               描得很好
             </Text>
           </View>
@@ -174,19 +178,13 @@ export default function LearnTrace() {
         />
       </View>
       <View style={styles.hintBox}>
-        <CoachTip
-          visible={!tipSeen}
-          lines={['用手指照著筆順描一次']}
-          testID="coach-trace"
-          onDismiss={() => useSettingsStore.getState().setLearnTipSeen('trace')}
-        />
         {hint && !praise ? (
           <Text testID="trace-hint" style={[styles.hint, { color: t.accentText }]}>
             {hint}
           </Text>
         ) : null}
         {canSkipTrace(failCount) && !praise ? (
-          <SecondaryButton testID="trace-skip" label="先跳過" onPress={pass} style={styles.skip} />
+          <SecondaryButton testID="trace-skip" label="先跳過" onPress={skip} style={styles.skip} />
         ) : null}
       </View>
       <View style={styles.bottom}>

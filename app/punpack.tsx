@@ -112,8 +112,8 @@ export default function PunPackScreen() {
         <Text style={[styles.note, { color: t.muted }]}>あ行、か行已免費，從さ行開始需要解鎖</Text>
 
         <View style={[styles.adFree, { backgroundColor: t.accentSoft }]}>
-          <Text style={[styles.adFreeTitle, { color: t.accentText }]}>永久免廣告</Text>
-          <Text style={[styles.adFreeSub, { color: t.muted }]}>不再被打斷，專心練習</Text>
+          <Text style={[styles.adFreeTitle, { color: t.accentText }]}>不用看廣告</Text>
+          <Text style={[styles.adFreeSub, { color: t.muted }]}>一次解鎖全部諧音</Text>
         </View>
 
         <View style={styles.points}>

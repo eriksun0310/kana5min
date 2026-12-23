@@ -105,13 +105,22 @@ describe('sortGroupsByMisses', () => {
 });
 
 describe('groupsForWrongAnswer', () => {
-  it('回傳該字所屬的組；不屬於任何組回傳空陣列', () => {
-    expect(groupsForWrongAnswer('h-nu').map((g) => g.id)).toEqual(['nume']);
-    expect(groupsForWrongAnswer('h-ne').map((g) => g.id)).toEqual(['wanere']);
-    expect(groupsForWrongAnswer('k-tsu').map((g) => g.id)).toEqual(['shitsu']);
-    // 一個字可以屬於好幾組：め 在 ぬ・め 和 の・め
-    expect(groupsForWrongAnswer('h-me').map((g) => g.id)).toEqual(['nume', 'nome']);
-    expect(groupsForWrongAnswer('h-i')).toEqual([]);
+  const ids = (truth: string, picked: string) => groupsForWrongAnswer(truth, picked).map((g) => g.id);
+
+  it('選成同一組的另一個字才回傳那一組', () => {
+    expect(ids('h-nu', 'h-me')).toEqual(['nume']);
+    expect(ids('h-ne', 'h-re')).toEqual(['wanere']);
+    expect(ids('k-tsu', 'k-shi')).toEqual(['shitsu']);
+    // め 同時在 ぬ・め 和 の・め：只記兩個字都在的那一組
+    expect(ids('h-me', 'h-no')).toEqual(['nome']);
+  });
+  it('選了別組的字不算', () => {
+    expect(ids('h-u', 'h-shi')).toEqual([]);
+    expect(ids('h-nu', 'h-ro')).toEqual([]);
+  });
+  it('沒有選（掉到底）或選對都不算', () => {
+    expect(ids('h-u', '')).toEqual([]);
+    expect(ids('h-nu', 'h-nu')).toEqual([]);
   });
 });
 
@@ -323,11 +332,11 @@ describe('片假名階段的易混淆字（資料加入後）', () => {
   });
 
   it('片假名字答錯會累計到所屬的組', () => {
-    expect(groupsForWrongAnswer('k-shi').map((g) => g.id)).toEqual(['shitsu']);
-    expect(groupsForWrongAnswer('k-tsu').map((g) => g.id)).toEqual(['shitsu']);
-    expect(groupsForWrongAnswer('k-so').map((g) => g.id)).toEqual(['son']);
-    expect(groupsForWrongAnswer('k-n').map((g) => g.id)).toEqual(['son']);
-    expect(groupsForWrongAnswer('k-a')).toEqual([]);
+    expect(groupsForWrongAnswer('k-shi', 'k-tsu').map((g) => g.id)).toEqual(['shitsu']);
+    expect(groupsForWrongAnswer('k-tsu', 'k-shi').map((g) => g.id)).toEqual(['shitsu']);
+    expect(groupsForWrongAnswer('k-so', 'k-n').map((g) => g.id)).toEqual(['son']);
+    expect(groupsForWrongAnswer('k-n', 'k-so').map((g) => g.id)).toEqual(['son']);
+    expect(groupsForWrongAnswer('k-a', 'k-i')).toEqual([]);
   });
 
   it('組內至少 2 個已學才會出 confuse 題：只學 シ → 不可；學 シ ツ → 可', () => {

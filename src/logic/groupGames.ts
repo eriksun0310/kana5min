@@ -80,11 +80,14 @@ export function buildFindAllQuestion(
   // 同一個字可能同時屬於好幾組（例如 め 在 ぬ・め 和 の・め），格子裡每個字形只能出現一次：已用過的不再放
   const used = new Set<string>(members);
   // 最多再加 2 組；字組數不夠就少放
-  for (const g of shuffle(others, rng)) {
+  // 干擾組先挑學過字多的，組內也先挑學過的
+  const known = (id: string) => (learned.has(id) ? 1 : 0);
+  const knownIn = (g: ConfusableGroup) => resolvedMembers(g).reduce((n, id) => n + known(id), 0);
+  for (const g of shuffle(others, rng).sort((a, b) => knownIn(b) - knownIn(a))) {
     if (clusters.length >= 3) break;
     const free = resolvedMembers(g).filter((id) => !used.has(id));
     if (free.length < 2) continue;
-    const pair = shuffle(free, rng).slice(0, 2);
+    const pair = shuffle(free, rng).sort((a, b) => known(b) - known(a)).slice(0, 2);
     pair.forEach((id) => used.add(id));
     clusters.push(pair);
   }

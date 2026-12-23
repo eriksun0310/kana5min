@@ -18,10 +18,13 @@ async function freshProgress() {
 }
 
 /** 把整輪都答完（全對或指定某題答錯），回傳提交後的結果 */
-async function playQuiz(wrongKanaIds: string[] = []) {
+async function playQuiz(wrongKanaIds: string[] = [], picked?: string) {
   const s = useSessionStore.getState();
   for (const q of s.questions) {
-    useSessionStore.getState().recordAnswer(q.kanaId, !wrongKanaIds.includes(q.kanaId));
+    const wrong = wrongKanaIds.includes(q.kanaId);
+    useSessionStore
+      .getState()
+      .recordAnswer(q.kanaId, !wrong, wrong && picked ? [{ truth: q.kanaId, picked }] : []);
   }
   return useSessionStore.getState().finish(NOW + 4 * MINUTE_MS);
 }
@@ -157,13 +160,14 @@ describe('sessionStore（每日練習狀態）', () => {
     expect(s.questions).toHaveLength(10);
     expect(s.questions.some((q) => ['findall', 'readseq', 'seq', 'maskhalf', 'see', 'confuse'].includes(q.type))).toBe(true);
 
-    useSessionStore.getState().recordAnswer('h-nu', false);
+    useSessionStore.getState().recordAnswer('h-nu', false, [{ truth: 'h-nu', picked: 'h-me' }]);
     // 還沒 finish，confusion 已經寫進 store 與 repository
     await Promise.resolve();
     await new Promise((r) => setTimeout(r, 0));
     expect(useProgressStore.getState().confusions.find((c) => c.groupId === 'nume')?.wrongCount).toBe(1);
     useSessionStore.getState().recordAnswer('h-nu', true); // 答對不扣
-    useSessionStore.getState().recordAnswer('h-i', false); // い 不屬於任何組
+    useSessionStore.getState().recordAnswer('h-ru', false, [{ truth: 'h-ru', picked: 'h-a' }]); // 選了別組的字不算
+    useSessionStore.getState().recordAnswer('h-ro', false); // 沒有選到任何字不算
     await new Promise((r) => setTimeout(r, 0));
     expect(useProgressStore.getState().confusions).toHaveLength(1);
     expect(useProgressStore.getState().confusions[0].wrongCount).toBe(1);
@@ -180,7 +184,7 @@ describe('sessionStore（每日練習狀態）', () => {
     expect(s.questions).toHaveLength(10);
     expect(s.questions.every((q) => ['findall', 'readseq', 'seq', 'maskhalf', 'see', 'confuse'].includes(q.type))).toBe(true);
 
-    const result = await playQuiz(['h-me']); // め 全錯，ぬ 全對
+    const result = await playQuiz(['h-me'], 'h-nu'); // め 全選成 ぬ，ぬ 全對
     const progress = useProgressStore.getState().progress;
     expect(progress['h-me']).toBeUndefined(); // 未學的字不寫 SRS
     expect(progress['h-nu'].level).toBe(before.level + 1);
@@ -364,5 +368,23 @@ describe('sessionStore（片假名階段）', () => {
     expect(useSessionStore.getState().loanwordAnswers).toEqual([true]);
     useSessionStore.getState().clear();
     expect(useSessionStore.getState().loanwordAnswers).toEqual([]);
+  });
+
+  it('先複習：只出到期的字、不學新字（首頁「先複習 N 個字」）', async () => {
+    await useProgressStore.getState().commitRound({ 'h-a': [true], 'h-i': [true] }, NOW - 2 * DAY_MS);
+    const out = useSessionStore
+      .getState()
+      .startDaily(currentProgressList(), NOW, seededRng(1), { reviewOnly: true });
+    expect(out).toBe('quiz');
+    const s = useSessionStore.getState();
+    expect(s.newKanaIds).toEqual([]);
+    expect(s.reviewKanaIds.sort()).toEqual(['h-a', 'h-i']);
+    expect(s.questions).toHaveLength(2);
+  });
+
+  it('先複習但沒有到期字：回報 empty', () => {
+    expect(
+      useSessionStore.getState().startDaily(currentProgressList(), NOW, seededRng(1), { reviewOnly: true }),
+    ).toBe('empty');
   });
 });

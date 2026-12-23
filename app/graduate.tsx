@@ -35,8 +35,8 @@ export default function GraduateScreen() {
         <View style={[styles.badge, { backgroundColor: t.accent }]}>
           <Icon name="check" size={48} color={t.onAccent} strokeWidth={2.6} />
         </View>
-        <Text style={[styles.title, { color: t.text }]}>五十音全部學完了</Text>
-        <Text style={[styles.desc, { color: t.muted }]}>現在任何用假名寫的字，你都讀得出來。</Text>
+        <Text style={[styles.title, { color: t.text }]}>清音全部學完了</Text>
+        <Text style={[styles.desc, { color: t.muted }]}>濁音在「五十音表」，拗音可以到「練習 → 特殊音」</Text>
         <View style={styles.stats}>
           {stats.map((s) => (
             <View
@@ -52,7 +52,7 @@ export default function GraduateScreen() {
         </View>
       </View>
       <View style={styles.primary}>
-        <PrimaryButton testID="graduate-next" label="看看下一步" onPress={() => router.push('/next')} />
+        <PrimaryButton testID="graduate-next" label="下一步：背日檢單字" onPress={() => router.push('/next')} />
       </View>
       <View style={styles.secondary}>
         <TextLink testID="graduate-home" label="回首頁繼續複習" onPress={() => goHomeTab(router)} />

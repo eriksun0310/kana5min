@@ -229,6 +229,23 @@ describe('pickDistractors', () => {
   });
 });
 
+describe('pickDistractors：學過的字不夠時的補法', () => {
+  it('先用學過的，再補形近字、同行字，選項數不變', () => {
+    const known = new Set(['h-a', 'h-i', 'h-u']);
+    const a = byId('h-a')!;
+    const similar = a.confusableWith ?? [];
+    const sameRow = ['h-e', 'h-o'];
+    for (let seed = 0; seed < 30; seed++) {
+      const d = pickDistractors(a, known, seededRng(seed));
+      expect(d).toHaveLength(3);
+      expect(d).toEqual(expect.arrayContaining(['h-i', 'h-u']));
+      const filler = d.find((id) => !known.has(id))!;
+      const pool = similar.filter((id) => !known.has(id));
+      expect(pool.length > 0 ? pool : sameRow).toContain(filler);
+    }
+  });
+});
+
 describe('completedRows', () => {
   it('這輪才湊滿的行會回傳；本來就湊滿的不重複回傳', () => {
     const before = learnedFirst(8); // あ行 5 + か行前 3

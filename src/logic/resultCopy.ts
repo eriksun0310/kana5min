@@ -13,12 +13,14 @@ export type AgainTarget =
   | { mode: 'confuse'; group: string };
 
 export interface ResultCopy {
-  /** 標題：今天的學習才寫「今天完成了」，其他練習寫「練習完成」 */
+  /** 標題 */
   title: string;
-  /** 「練剛學的字」入口：只有今天的學習學了新字時才有 */
+  /** 取代預設說明的一行：這一輪還有幾個字 10 分鐘後要回來 */
+  note: string | null;
+  /** 「再練剛學的字」連結：只有今天的學習學了新字時才有 */
   focus: { label: string } | null;
-  /** 次要連結：文字與去向 */
-  again: { label: string; target: AgainTarget };
+  /** 次要連結：文字與去向；有 focus 時不再給第二個 */
+  again: { label: string; target: AgainTarget } | null;
 }
 
 export function resultCopy(input: {
@@ -27,8 +29,11 @@ export function resultCopy(input: {
   newCount: number;
   after: readonly Progress[];
   now: number;
+  reviewCount?: number;
+  /** 結果清單的下次複習時間（「10 分鐘後」「明天」…） */
+  items?: readonly { when: string }[];
 }): ResultCopy {
-  const { mode, groupId, newCount, after, now } = input;
+  const { mode, groupId, newCount, after, now, reviewCount = 0, items = [] } = input;
   const recent = justLearnedIds(after, now);
   const chars = recent.map((id) => byId(id)?.char).filter((c): c is string => !!c);
 
@@ -36,6 +41,7 @@ export function resultCopy(input: {
     const g = confusableGroupById(groupId);
     return {
       title: '練習完成',
+      note: null,
       focus: null,
       again: { label: g ? `再練一次這一組（${g.label}）` : '再練一次這一組', target: { mode: 'confuse', group: groupId } },
     };
@@ -43,16 +49,28 @@ export function resultCopy(input: {
   if (mode === 'focus') {
     return {
       title: '練習完成',
+      note: null,
       focus: null,
       again: { label: `再練一次這 ${recent.length} 個字`, target: { mode: 'focus' } },
     };
   }
   if (mode === 'daily') {
+    const soon = items.filter((i) => i.when.endsWith('分鐘後')).length;
+    const reviewOnly = newCount === 0;
+    let title = reviewOnly ? '複習完了' : '今天完成了';
+    if (soon > 0) title = reviewOnly ? `複習了 ${reviewCount} 個字` : `學完 ${newCount} 個新字`;
+    const focus = newCount > 0 && chars.length > 0 ? { label: '再練剛學的字' } : null;
     return {
-      title: '今天完成了',
-      focus: newCount > 0 && chars.length > 0 ? { label: `練剛學的字（${chars.join(' ')}）` } : null,
-      again: { label: '做一份自動練習（10 題）', target: { mode: 'auto' } },
+      title,
+      note: soon > 0 ? `10 分鐘後回來複習 ${soon} 個` : null,
+      focus,
+      again: focus ? null : { label: '做一份自動練習（10 題）', target: { mode: 'auto' } },
     };
   }
-  return { title: '練習完成', focus: null, again: { label: '再做一份自動練習', target: { mode: 'auto' } } };
+  return {
+    title: '練習完成',
+    note: null,
+    focus: null,
+    again: { label: '再做一份自動練習', target: { mode: 'auto' } },
+  };
 }

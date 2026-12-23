@@ -40,7 +40,7 @@ appId: com.ptalk.kana5min
     id: drop-random
 - assertVisible:
     id: drop-howto
-- assertVisible:
+- assertNotVisible:
     id: drop-start-custom
 # 自己選：選 3 個字才能開始（小螢幕字格在畫面下方，先往上捲一小段，あ行還要看得到）
 - swipe:
@@ -86,7 +86,7 @@ appId: com.ptalk.kana5min
 # 沒過關 → 再試這一階段
 - tapOn:
     id: dev-drop-fail
-- assertVisible: "差一點"
+- assertVisible: "再試一次"
 - tapOn:
     id: drop-retry
 - assertVisible: ".*階段 2/6.*"
@@ -96,7 +96,7 @@ appId: com.ptalk.kana5min
 - tapOn:
     id: drop-leave
 - assertVisible:
-    id: drop-start-custom
+    id: drop-random
 # 之後不再自動出教學：選推薦直接進遊戲
 - tapOn:
     id: drop-preset-shitsu-son
@@ -194,7 +194,7 @@ appId: com.ptalk.kana5min
     timeout: 5000
 - tapOn:
     id: dev-drop-fail
-- assertVisible: "差一點"
+- assertVisible: "再試一次"
 - assertVisible:
     id: drop-mistakes
 - tapOn:

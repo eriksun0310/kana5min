@@ -13,6 +13,7 @@ import {
 } from '../../src/components';
 import { byId, scriptLabel } from '../../src/data';
 import { isGraduated } from '../../src/logic/graduate';
+import { homeCta, type HomeAction } from '../../src/logic/homeCta';
 import { justLearnedIds, learnedTooFast } from '../../src/logic/justLearned';
 import { DAY_MS } from '../../src/logic/srs';
 import { computeHomeStats, computeStreak } from '../../src/logic/progressStats';
@@ -21,7 +22,7 @@ import { useProgressStore, useSettingsStore } from '../../src/store';
 import { useSessionStore } from '../../src/store/sessionStore';
 import { isCompactHeight, useTopPad } from '../../src/theme/layout';
 import { useTheme } from '../../src/theme/useTheme';
-import { resumeSavedAndGo, startDailyAndGo } from '../../src/nav/startDaily';
+import { resumeSavedAndGo, startDailyAndGo, startReviewAndGo } from '../../src/nav/startDaily';
 
 /**
  * C2-02 首頁：下一個新字、三個統計、各行進度條、開始今天的練習。
@@ -29,7 +30,8 @@ import { resumeSavedAndGo, startDailyAndGo } from '../../src/nav/startDaily';
  * 解鎖後第一次回到首頁時先顯示片假名開始畫面（C2-18）；
  * 平假名與片假名都學完後，第一次回到首頁時顯示畢業畫面（C2-21）。
  * 有中途離開存起來的練習時，主按鈕改成「繼續今天的練習」，下方小字「從頭開始」；
- * 已畢業後主按鈕下方多一個「下一步：壽司日檢」文字連結。
+ * 主按鈕與連結的規則見 logic/homeCta.ts：有到期字時先複習；今天的新字學完後只剩文字連結。
+ * 已畢業後多一個「下一步：壽司日檢」文字連結。
  */
 export default function HomeScreen() {
   const t = useTheme();
@@ -112,23 +114,35 @@ export default function HomeScreen() {
       }),
     [list, script],
   );
-  const startFromSheet = () => {
-    setSheet(null);
-    if (saved) resumeSavedAndGo(router, 'push');
-    else startDailyAndGo(router, 'push');
-  };
-
   // 今天最近一輪剛學的字、今天是否學太快
   const justLearned = useMemo(() => justLearnedIds(list, now), [list, now]);
   const tooFast = useMemo(() => learnedTooFast(list, now), [list, now]);
   const learnedKana = justLearned.map((id) => byId(id)?.char).filter((c): c is string => !!c);
   const nextKana = newItems.map((i) => i.char);
-  // 今天已經學過新字：主按鈕變成「再學 N 個」（沒有每日上限，不會擋住）
+  // 今天已經學過新字：首頁改成完成狀態，想多學走文字連結（沒有每日上限，不會擋住）
   const learnedAlready = justLearned.length > 0;
 
   const next = stats.nextKanaId ? byId(stats.nextKanaId) : undefined;
   // 沒有新字、也沒有到期複習 = 今天完成
   const allDone = !next && stats.dueCount === 0;
+  const cta = homeCta({
+    saved: !!saved,
+    dueCount: stats.dueCount,
+    hasNext: !!next,
+    learnedToday: learnedAlready,
+    newCount: stats.newTodayCount,
+    goalMinutes: goal,
+  });
+  const go = (action: HomeAction) => {
+    if (action === 'resume') resumeSavedAndGo(router, 'push');
+    else if (action === 'review') startReviewAndGo(router, 'push');
+    else startDailyAndGo(router, 'push');
+  };
+  // 面板的按鈕：待複習面板去複習、新字面板去學字；有存檔一律接續
+  const startFromSheet = () => {
+    setSheet(null);
+    go(saved ? 'resume' : shown === 'due' ? 'review' : 'learnNew');
+  };
 
   return (
     <Screen>
@@ -137,10 +151,12 @@ export default function HomeScreen() {
           {label}
         </Text>
         <View style={styles.headerRight}>
-          <View style={styles.streak} testID="home-streak">
-            <Icon name="flame" size={18} color={t.accentText} />
-            <Text style={{ fontSize: 14, fontWeight: '700', color: t.accentText }}>{streak} 天</Text>
-          </View>
+          {streak > 0 ? (
+            <View style={styles.streak} testID="home-streak">
+              <Icon name="flame" size={18} color={t.accentText} />
+              <Text style={{ fontSize: 14, fontWeight: '700', color: t.accentText }}>{streak} 天</Text>
+            </View>
+          ) : null}
           <Pressable
             testID="home-help"
             accessibilityRole="button"
@@ -175,7 +191,16 @@ export default function HomeScreen() {
       </Pressable>
 
       <View style={styles.center}>
-        {next ? (
+        {next && cta.doneTitle ? (
+          <View style={styles.done} testID="home-today-done">
+            <View style={[styles.doneBadge, { backgroundColor: t.accentSoft }]}>
+              <Icon name="check" size={56} color={t.accentText} strokeWidth={2.5} />
+            </View>
+            <Text style={{ fontSize: 22, fontWeight: '700', color: t.text, textAlign: 'center' }}>
+              {cta.doneTitle}
+            </Text>
+          </View>
+        ) : next ? (
           <>
             {learnedAlready ? (
               <View testID="home-learned-tag" style={[styles.tag, { backgroundColor: t.accentSoft }]}>
@@ -231,20 +256,16 @@ export default function HomeScreen() {
       </View>
 
       <View style={styles.cta}>
-        <PrimaryButton
-          testID="start-today"
-          label={
-            saved
-              ? '繼續今天的練習'
-              : allDone
-                ? '今天完成了'
-                : learnedAlready && next
-                  ? `再學 ${stats.newTodayCount} 個`
-                  : `開始今天的 ${goal} 分鐘`
-          }
-          disabled={allDone && !saved}
-          onPress={() => (saved ? resumeSavedAndGo(router, 'push') : startDailyAndGo(router, 'push'))}
-        />
+        {cta.primary ? (
+          <PrimaryButton
+            testID="start-today"
+            label={cta.primary.label}
+            onPress={() => go(cta.primary!.action)}
+          />
+        ) : null}
+        {cta.learnLink ? (
+          <TextLink testID="home-learn-new" label={cta.learnLink.label} onPress={() => go('learnNew')} />
+        ) : null}
         {saved ? (
           <TextLink testID="restart-today" label="從頭開始" onPress={() => startDailyAndGo(router, 'push')} />
         ) : null}
@@ -285,7 +306,9 @@ export default function HomeScreen() {
               ? '開始學新字'
               : '知道了'
             : dueItems.length > 0
-              ? '開始今天的練習'
+              ? saved
+                ? '繼續今天的練習'
+                : '開始複習'
               : '知道了'
         }
         onAction={(shown === 'new' ? newItems.length : dueItems.length) > 0 ? startFromSheet : () => setSheet(null)}

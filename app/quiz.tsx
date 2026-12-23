@@ -17,6 +17,7 @@ import { buildDevSpotQuestions } from '../src/logic/spotError';
 import { isLoanwordQuestion, type AnswerDetail, type QuizQuestion } from '../src/logic/session';
 import { recordConfusion } from '../src/scoring';
 import { elapsedMinutes, elapsedMs, EXTEND_MINUTES } from '../src/logic/practiceTimer';
+import { roundProgress, STEPS_PER_NEW_KANA } from '../src/logic/flowProgress';
 import { confirmExitFlow } from '../src/nav/exitToHome';
 import { justLearnedIds } from '../src/logic/justLearned';
 import { currentProgressList, useSessionStore } from '../src/store/sessionStore';
@@ -52,6 +53,8 @@ export default function QuizScreen() {
   const questions = useSessionStore((s) => s.questions);
   const qIndex = useSessionStore((s) => s.qIndex);
   const qAnswered = useSessionStore((s) => s.qAnswered);
+  // 只有每日練習有新字；學字步驟和測驗共用一條進度條
+  const newCount = useSessionStore((s) => s.newKanaIds.length);
 
   const finishRound = async () => {
     if (finishing.current) return;
@@ -140,12 +143,15 @@ export default function QuizScreen() {
     const store = useSessionStore.getState();
     // 連點選項、確認：同一題只記一次（畫面的 answered 狀態要等下一次 render 才更新，連點會漏過去）
     if (store.qAnswered) return;
-    if (isLoanwordQuestion(question)) store.recordLoanwordAnswer(correct);
-    else if (detail?.perKana) store.recordAnswers(detail.perKana);
-    else store.recordAnswer(question.kanaId, correct);
     // 把 X 當成 Y：選擇題答錯時記「把正確的字當成選到的字」；多字題由元件給整組混淆對
-    if (!correct && detail?.picked && question.kanaId) void recordConfusion(question.kanaId, detail.picked);
-    for (const c of detail?.confusions ?? []) void recordConfusion(c.truth, c.picked);
+    const confusions = [...(detail?.confusions ?? [])];
+    if (!correct && detail?.picked && question.kanaId) {
+      confusions.unshift({ truth: question.kanaId, picked: detail.picked });
+    }
+    if (isLoanwordQuestion(question)) store.recordLoanwordAnswer(correct);
+    else if (detail?.perKana) store.recordAnswers(detail.perKana, confusions);
+    else store.recordAnswer(question.kanaId, correct, confusions);
+    for (const c of confusions) void recordConfusion(c.truth, c.picked);
   };
 
   const onNext = async () => {
@@ -178,7 +184,12 @@ export default function QuizScreen() {
     <Screen>
       <Stack.Screen options={{ gestureEnabled: false }} />
       <FlowHeader
-        progress={questions.length > 0 ? answeredCount / questions.length : 0}
+        progress={roundProgress({
+          newCount,
+          learnSteps: newCount * STEPS_PER_NEW_KANA,
+          questionCount: questions.length,
+          answered: answeredCount,
+        })}
         countLabel={`${qIndex + 1}/${questions.length}`}
         onClose={() => confirmExitFlow(router)}
       />

@@ -28,10 +28,10 @@ export interface ProgressState {
    */
   commitRound: (answers: Record<string, boolean[]>, now: number) => Promise<CommitResult>;
   /**
-   * 作答當下呼叫（只在答錯時）：正確答案所屬的易混淆字組答錯次數 +1，立刻寫入 repository。
-   * 先更新記憶體（畫面立即看到）再寫入；字不屬於任何組時什麼都不做。
+   * 作答當下呼叫：把 truthId 選成同一組裡的 pickedId 時，該易混淆字組答錯次數 +1，立刻寫入 repository。
+   * 先更新記憶體（畫面立即看到）再寫入；兩個字不在同一組時什麼都不做。
    */
-  recordWrongAnswer: (kanaId: string, now: number) => Promise<void>;
+  recordWrongAnswer: (truthId: string, pickedId: string, now: number) => Promise<void>;
   /**
    * 記錄某個假名的一次對錯（每個假名各自計分；與 SRS 分開，不影響複習排程）。
    * 先更新記憶體再寫入；repository 尚未載入時只更新記憶體不丟錯。
@@ -97,8 +97,8 @@ export function createProgressStore() {
       return { before, after: progressList(next) };
     },
 
-    async recordWrongAnswer(kanaId, now) {
-      const groups = groupsForWrongAnswer(kanaId);
+    async recordWrongAnswer(truthId, pickedId, now) {
+      const groups = groupsForWrongAnswer(truthId, pickedId);
       if (groups.length === 0) return;
       const r = need();
       for (const g of groups) {

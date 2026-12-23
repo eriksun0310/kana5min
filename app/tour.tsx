@@ -117,7 +117,7 @@ export default function TourScreen() {
 
       <View style={styles.cta}>
         {last ? (
-          <PrimaryButton label="開始學習" testID="tour-start" onPress={finish} />
+          <PrimaryButton label="下一步" testID="tour-start" onPress={finish} />
         ) : (
           <PrimaryButton label="下一頁" testID="tour-next" onPress={() => goTo(page + 1)} />
         )}

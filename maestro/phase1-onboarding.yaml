@@ -1,4 +1,4 @@
-# 首次開啟：歡迎頁 → 選 10 分鐘 → 開始學習 → 首頁；重開 App 後設定仍在、不再出現歡迎頁。
+# 首次開啟：歡迎頁 → 選 10 分鐘 → 開始第一課 → 離開 → 首頁；重開 App 後設定仍在、不再出現歡迎頁。
 appId: com.ptalk.kana5min
 ---
 - launchApp:
@@ -14,6 +14,7 @@ appId: com.ptalk.kana5min
     id: goal-10
 - tapOn:
     id: start-learning
+- runFlow: common/exit-flow.yaml
 - assertVisible: 開始今天的 10 分鐘
 - assertNotVisible: 從零開始學五十音
 # 關掉 App 再打開（不清狀態）

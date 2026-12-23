@@ -27,6 +27,11 @@ tags:
 - tapOn:
     id: start-learning
 - assertVisible:
+    id: coach-intro
+- waitForAnimationToEnd
+- takeScreenshot: screenshots/phase7/T-TipIntro-${THEME}
+- runFlow: ../common/exit-flow.yaml
+- assertVisible:
     id: start-today
 - tapOn:
     id: home-help
@@ -36,23 +41,3 @@ tags:
 - takeScreenshot: screenshots/phase7/T-HomeHelp-${THEME}
 - tapOn:
     id: home-help-close
-- tapOn:
-    id: start-today
-- assertVisible:
-    id: coach-intro
-- waitForAnimationToEnd
-- takeScreenshot: screenshots/phase7/T-TipIntro-${THEME}
-- tapOn:
-    id: coach-intro
-- tapOn:
-    id: next-step
-- assertVisible:
-    id: coach-stroke
-- waitForAnimationToEnd
-- takeScreenshot: screenshots/phase7/T-TipStroke-${THEME}
-- tapOn:
-    id: next-step
-- assertVisible:
-    id: coach-trace
-- waitForAnimationToEnd
-- takeScreenshot: screenshots/phase7/T-TipTrace-${THEME}

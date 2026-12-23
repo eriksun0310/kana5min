@@ -1,11 +1,11 @@
 import { Redirect, useRouter } from 'expo-router';
-import React from 'react';
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Icon, KanaText, PrimaryButton, Screen, SecondaryButton, StatCard, TextLink } from '../src/components';
+import React, { useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Icon, KanaText, PrimaryButton, Screen, StatCard, TextLink } from '../src/components';
 import { mustById } from '../src/data';
 import { exitToHome } from '../src/nav/exitToHome';
 import { shouldAskReminder } from '../src/notifications/reminderPlan';
-import { turnOnReminder } from '../src/notifications/syncReminders';
+import { syncRemindersFromStores, turnOnReminder } from '../src/notifications/syncReminders';
 import { useSettingsStore } from '../src/store/settingsStore';
 import { useSessionStore } from '../src/store/sessionStore';
 import { resultCopy } from '../src/logic/resultCopy';
@@ -34,6 +34,14 @@ export default function ResultScreen() {
   const reminder = useSettingsStore((s) => s.reminder);
   const reminderAsked = useSettingsStore((s) => s.reminderAsked);
 
+  // 只在第一次顯示提醒那一行（進來時決定，打開開關後不要馬上消失）
+  const [showReminder] = useState(() => shouldAskReminder({ reminderAsked, enabled: reminder.enabled }));
+  const [asking, setAsking] = useState(false);
+  const [denied, setDenied] = useState(false);
+  useEffect(() => {
+    if (showReminder && result) useSettingsStore.getState().setReminderAsked(true);
+  }, [showReminder, result]);
+
   if (!result) return <Redirect href="/" />;
   const { summary } = result;
   const copy = resultCopy({
@@ -42,7 +50,10 @@ export default function ResultScreen() {
     newCount: summary.newCount,
     after: result.after,
     now: Date.now(),
+    reviewCount: summary.reviewCount,
+    items: summary.items,
   });
+  const again = copy.again;
 
   // 這一輪剛好學完某一行：先看一行學完畫面，再回首頁
   const goHome = () => {
@@ -50,15 +61,18 @@ export default function ResultScreen() {
     else exitToHome(router);
   };
 
-  // 不論選哪個都只問一次
-  const answerReminder = async (yes: boolean) => {
-    useSettingsStore.getState().setReminderAsked(true);
-    if (!yes) return;
-    if (await turnOnReminder()) return;
-    Alert.alert('需要通知權限', '目前沒有通知權限，所以無法提醒你。想開啟的話，請到系統設定開啟「諧音五十音」的通知，再到設定頁打開每日提醒。', [
-      { text: '取消', style: 'cancel' },
-      { text: '前往設定', onPress: () => Linking.openSettings().catch(() => {}) },
-    ]);
+  // 打開時才要通知權限；被拒就讓開關彈回去，只留一行小字，不再跳第二個框
+  const toggleReminder = async (next: boolean) => {
+    if (!next) {
+      useSettingsStore.getState().setReminder({ enabled: false });
+      await syncRemindersFromStores();
+      return;
+    }
+    setDenied(false);
+    setAsking(true);
+    const ok = await turnOnReminder();
+    setAsking(false);
+    setDenied(!ok);
   };
 
   return (
@@ -77,7 +91,7 @@ export default function ResultScreen() {
       <View style={styles.titleBox}>
         <Text style={[styles.title, { color: t.text }]}>{copy.title}</Text>
         <Text testID="result-desc" style={[styles.desc, { color: t.muted }]}>
-          {describe(summary.newCount, summary.reviewCount, summary.correct, summary.total)}
+          {copy.note ?? describe(summary.newCount, summary.reviewCount, summary.correct, summary.total)}
         </Text>
       </View>
       <View style={styles.stats}>
@@ -109,60 +123,54 @@ export default function ResultScreen() {
           </View>
         ))}
       </ScrollView>
-      {shouldAskReminder({ reminderAsked, enabled: reminder.enabled }) ? (
-        <View
-          testID="reminder-ask"
-          style={[styles.ask, { backgroundColor: t.surface, borderColor: t.line }]}
-        >
-          <Text style={[styles.askTitle, { color: t.text }]}>每天提醒你練習嗎？</Text>
-          <View style={styles.askButtons}>
-            <Pressable
-              testID="reminder-ask-yes"
-              accessibilityRole="button"
-              onPress={() => answerReminder(true)}
-              style={[styles.askBtn, styles.askYes, { backgroundColor: t.accent }]}
-            >
-              <Text style={[styles.askYesLabel, { color: t.onAccent }]}>好，每天 {reminder.time}</Text>
-            </Pressable>
-            <Pressable
-              testID="reminder-ask-no"
-              accessibilityRole="button"
-              onPress={() => answerReminder(false)}
-              style={[styles.askBtn, styles.askNo, { borderColor: t.line }]}
-            >
-              <Text style={[styles.askNoLabel, { color: t.muted }]}>不用了</Text>
-            </Pressable>
+      {showReminder ? (
+        <View testID="reminder-ask" style={styles.ask}>
+          <View style={styles.askRow}>
+            <Text style={[styles.askTitle, { color: t.text }]}>每天 {reminder.time} 提醒我</Text>
+            <Switch
+              testID="reminder-ask-switch"
+              accessibilityLabel={`每天 ${reminder.time} 提醒我`}
+              value={asking || reminder.enabled}
+              disabled={asking}
+              onValueChange={toggleReminder}
+              trackColor={{ false: t.track, true: t.accent }}
+              thumbColor={t.knob}
+              ios_backgroundColor={t.track}
+            />
           </View>
+          {denied ? (
+            <Text testID="reminder-denied" style={[styles.askNote, { color: t.muted }]}>
+              可以之後在設定開啟
+            </Text>
+          ) : null}
         </View>
       ) : null}
       <View style={styles.primary}>
-        {copy.focus ? (
-          <>
-            <Text style={[styles.focusHint, { color: t.muted }]}>剛學的字，馬上練比較不會忘</Text>
-            <SecondaryButton
-              testID="result-focus"
-              label={copy.focus.label}
-              onPress={() => router.replace({ pathname: '/quiz', params: { mode: 'focus' } })}
-              style={styles.focusBtn}
-            />
-          </>
-        ) : null}
         <PrimaryButton testID="result-home" label="回首頁" onPress={goHome} />
       </View>
       <View style={styles.secondary}>
-        <TextLink
-          testID="result-again"
-          label={copy.again.label}
-          onPress={() =>
-            router.replace({
-              pathname: '/quiz',
-              params:
-                copy.again.target.mode === 'confuse'
-                  ? { mode: 'confuse', group: copy.again.target.group }
-                  : { mode: copy.again.target.mode },
-            })
-          }
-        />
+        {copy.focus ? (
+          <TextLink
+            testID="result-focus"
+            label={copy.focus.label}
+            onPress={() => router.replace({ pathname: '/quiz', params: { mode: 'focus' } })}
+          />
+        ) : null}
+        {again ? (
+          <TextLink
+            testID="result-again"
+            label={again.label}
+            onPress={() =>
+              router.replace({
+                pathname: '/quiz',
+                params:
+                  again.target.mode === 'confuse'
+                    ? { mode: 'confuse', group: again.target.group }
+                    : { mode: again.target.mode },
+              })
+            }
+          />
+        ) : null}
       </View>
     </Screen>
   );
@@ -175,8 +183,6 @@ const styles = StyleSheet.create({
   titleBox: { paddingTop: 8, paddingHorizontal: 24, gap: 6 },
   title: { fontSize: 28, fontWeight: '700' },
   desc: { fontSize: 15 },
-  focusHint: { fontSize: 13, textAlign: 'center', marginBottom: 8 },
-  focusBtn: { marginBottom: 10 },
   stats: { paddingTop: 20, paddingHorizontal: 24, flexDirection: 'row', gap: 10 },
   listTitle: { paddingTop: 22, paddingBottom: 8, paddingHorizontal: 24, fontSize: 15, fontWeight: '700' },
   list: { paddingHorizontal: 24, paddingBottom: 12, gap: 8 },
@@ -192,23 +198,10 @@ const styles = StyleSheet.create({
   itemKana: { width: 36 },
   itemState: { flex: 1, fontSize: 14 },
   itemWhen: { fontSize: 13 },
-  ask: {
-    marginHorizontal: 24,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderRadius: 16,
-    padding: 14,
-    gap: 10,
-  },
-  askTitle: { fontSize: 15, fontWeight: '700' },
-  askButtons: { flexDirection: 'row', gap: 10 },
-  askBtn: { minHeight: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
-  askYes: { flex: 2 },
-  askYesLabel: { fontSize: 15, fontWeight: '700' },
-  askNo: { flex: 1, borderWidth: 1 },
-  askNoLabel: { fontSize: 15 },
+  ask: { paddingHorizontal: 24, paddingBottom: 10, gap: 2 },
+  askRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  askTitle: { fontSize: 15 },
+  askNote: { fontSize: 13 },
   primary: { paddingHorizontal: 24, paddingBottom: 6 },
   secondary: { paddingHorizontal: 24, paddingBottom: 30 },
-  again: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  againLabel: { fontSize: 14 },
 });

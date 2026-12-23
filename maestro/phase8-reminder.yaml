@@ -1,5 +1,5 @@
 # 提醒優化：看字選音揭曉顯示「假名 拼音」；第一輪練完後結果頁詢問每日提醒（只問一次）；設定頁說明文字。
-# 不處理系統通知權限視窗（只點「不用了」）。
+# 不處理系統通知權限視窗（不打開提醒開關）。
 appId: com.ptalk.kana5min
 ---
 - runFlow:
@@ -52,18 +52,14 @@ appId: com.ptalk.kana5min
 # 結果頁：第一次完成，出現詢問卡；不擋「回首頁」
 - assertVisible:
     id: reminder-ask
-- assertVisible: 每天提醒你練習嗎？
+- assertVisible: "每天 .+ 提醒我"
 - assertVisible:
-    id: reminder-ask-yes
+    id: reminder-ask-switch
 - assertVisible:
     id: result-home
-- tapOn:
-    id: reminder-ask-no
-- assertNotVisible:
-    id: reminder-ask
 # 再練一輪：結果頁不再詢問
 - tapOn:
-    id: result-again
+    id: result-focus
 - runFlow: common/answer-quiz.yaml
 - assertVisible:
     id: result-home

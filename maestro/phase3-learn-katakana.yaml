@@ -44,16 +44,14 @@ appId: com.ptalk.kana5min
     id: result-item-k-u
 - tapOn:
     id: result-home
-# 首頁：標題片假名、已學 3 / 46（進度分開計算）、下一個新字 エ
+# 首頁：標題片假名、已學 3 / 46（進度分開計算）、今天的新字學完
 - assertVisible:
     id: home-script
     text: 片假名
 - assertVisible:
     id: stat-learned
 - assertVisible: "3 / 46"
-- assertVisible:
-    id: home-next-kana
-    text: エ
+- assertVisible: 今天的新字學完了，明天見
 # 五十音表片假名分頁：ア イ ウ 有已學標記，エ 沒有
 - tapOn:
     id: tab-chart

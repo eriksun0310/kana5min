@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { KanaText, PrimaryButton, Screen } from '../src/components';
+import { startDailyAndGo } from '../src/nav/startDaily';
 import { useSettingsStore } from '../src/store';
 import { useTheme } from '../src/theme/useTheme';
 
@@ -28,7 +29,8 @@ export default function WelcomeScreen() {
   const start = () => {
     setDailyGoalMinutes(goal);
     setOnboarded(true);
-    router.replace('/');
+    // 直接進第一課；用 replace，返回時回首頁而不是這一頁
+    startDailyAndGo(router, 'replace');
   };
 
   return (
@@ -71,7 +73,7 @@ export default function WelcomeScreen() {
       <View style={{ flex: 1 }} />
 
       <View style={styles.cta}>
-        <PrimaryButton label="開始學習" testID="start-learning" onPress={start} />
+        <PrimaryButton label="開始第一課" testID="start-learning" onPress={start} />
       </View>
       <View style={styles.note}>
         <Text style={{ fontSize: 14, color: t.muted }}>之後可以在設定裡更改</Text>

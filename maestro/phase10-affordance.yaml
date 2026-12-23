@@ -18,23 +18,10 @@ appId: com.ptalk.kana5min
     file: common/preset.yaml
     env:
       PRESET: hiragana-started
+# 預設的字算今天學的：首頁是完成狀態，只有「還想多學 3 個」連結
+- assertVisible: 今天的新字學完了，明天見
 - assertVisible:
-    id: start-today
-# 今天新字面板：さ し す
-- tapOn:
-    id: stat-new
-- extendedWaitUntil:
-    visible:
-      id: new-sheet
-    timeout: 5000
-- assertVisible: 今天要學的 3 個字
-- assertVisible: sa
-- tapOn:
-    id: new-sheet-close
-- extendedWaitUntil:
-    notVisible:
-      id: new-sheet
-    timeout: 5000
+    id: home-learn-new
 # 沒有到期的字：首頁不顯示待複習（0 個字不佔版面）
 - assertNotVisible:
     id: stat-due

@@ -1,4 +1,4 @@
-# 新手教學：首次導覽 3 頁（下一頁→開始學習→歡迎頁）、略過、首頁「？」說明面板、
+# 新手教學：首次導覽 3 頁（下一頁→下一步→歡迎頁）、略過、首頁「？」說明面板、
 # 學新字第一次的提示氣泡（不擋按鈕、關閉後不再出現）、設定「重看教學」。
 appId: com.ptalk.kana5min
 ---
@@ -38,25 +38,10 @@ appId: com.ptalk.kana5min
     id: goal-5
 - tapOn:
     id: start-learning
-- assertVisible:
-    id: start-today
-# ---- 3) 首頁「？」說明面板
-- tapOn:
-    id: home-help
-- assertVisible:
-    id: home-help-sheet
-- assertVisible: 快忘記、該複習的字，只有在需要複習時才會出現。
-- assertVisible: 開始今天的 5 分鐘
-- tapOn:
-    id: home-help-close
-- assertNotVisible:
-    id: home-help-sheet
-# ---- 4) 學新字提示氣泡：看與聽
-- tapOn:
-    id: start-today
+# ---- 3) 學新字提示氣泡：看與聽（歡迎頁按「開始第一課」直接進來）
 - assertVisible:
     id: coach-intro
-- assertVisible: 按喇叭聽發音，旁邊的慢速可以放慢
+- assertVisible: 按喇叭聽發音，下面的慢速播放可以放慢
 - assertVisible: 拼音會慢慢消失，這樣你記的是字，不是拼音
 # 氣泡不擋按鈕：喇叭照常可按
 - tapOn:
@@ -67,43 +52,28 @@ appId: com.ptalk.kana5min
     id: coach-intro
 - tapOn:
     id: next-step
-# 筆順：第一次出現；不關閉直接下一步，描寫頁也會出現自己的氣泡
-- retry:
-    maxRetries: 3
-    commands:
-      - runFlow:
-          when:
-            visible:
-              id: learn-kana
-          commands:
-            - tapOn:
-                id: next-step
-      - assertVisible:
-          id: coach-stroke
-- assertVisible: 跟著動畫看筆順，可以重播
+# 筆順、描寫沒有提示氣泡
+- assertNotVisible:
+    id: coach-stroke
 - tapOn:
     id: replay
 - tapOn:
     id: next-step
-- retry:
-    maxRetries: 3
-    commands:
-      - runFlow:
-          when:
-            visible:
-              id: stroke-canvas
-          commands:
-            - tapOn:
-                id: next-step
-      - assertVisible:
-          id: coach-trace
-- assertVisible: 用手指照著筆順描一次
-- tapOn:
-    id: coach-trace
 - assertNotVisible:
     id: coach-trace
 - runFlow: common/exit-flow.yaml
-# 從頭再開始一次：三則提示都不再出現
+# ---- 4) 首頁「？」說明面板
+- tapOn:
+    id: home-help
+- assertVisible:
+    id: home-help-sheet
+- assertVisible: 快忘記、該複習的字，只有在需要複習時才會出現。
+- assertVisible: 開始今天的 5 分鐘
+- tapOn:
+    id: home-help-close
+- assertNotVisible:
+    id: home-help-sheet
+# 從頭再開始一次：提示不再出現
 - runFlow:
     when:
       visible:

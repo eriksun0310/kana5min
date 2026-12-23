@@ -59,7 +59,7 @@ export function entryRoute(s: { onboarded: boolean; tourSeen: boolean }): EntryR
 }
 
 export interface HomeHelpItem {
-  key: 'learned' | 'new' | 'due' | 'start';
+  key: 'learned' | 'new' | 'due' | 'start' | 'streak';
   title: string;
   body: string;
 }
@@ -68,13 +68,14 @@ export interface HomeHelpItem {
 export function homeHelpItems(goalMinutes: number): HomeHelpItem[] {
   return [
     { key: 'learned', title: '上方的進度條', body: '你學過的字有幾個，總共 46 個清音；點一下看五十音表和各行進度。' },
-    { key: 'new', title: '今天學／再學', body: '接下來要學的 3 個字，點一下可以先看。今天學完還想多學，按「再學 3 個」，沒有上限。' },
+    { key: 'new', title: '今天學／再學', body: '接下來要學的 3 個字，點一下可以先看。今天學完還想多學，按「還想多學 3 個」，沒有上限。' },
     { key: 'due', title: '待複習', body: '快忘記、該複習的字，只有在需要複習時才會出現。' },
     {
       key: 'start',
       title: `開始今天的 ${goalMinutes} 分鐘`,
       body: '每個新字依序：看字 → 聽音 → 寫筆順 → 小測驗。時間到會問你要不要再練；中途離開，回來可以接續。',
     },
+    { key: 'streak', title: '右上的火焰', body: '連續練習天數。今天練過才會累加，還沒開始算時不顯示。' },
   ];
 }
 

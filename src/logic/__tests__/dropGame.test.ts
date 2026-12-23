@@ -9,6 +9,12 @@ import {
   slotAtPoint,
   basketOrder,
   buildRound,
+  dropEndTitle,
+  fallMsFor,
+  randomRowHint,
+  staggerMsFor,
+  FALL_MS,
+  STAGGER_MS,
   canStart,
   faceOf,
   isPassed,
@@ -184,5 +190,26 @@ describe('dropGame', () => {
       { fell: 'し', answer: 'shi', put: 'tsu' },
       { fell: 'そ', answer: 'so', put: undefined },
     ]);
+  });
+});
+
+describe('掉字：第一關放慢、結束大標、入口文案', () => {
+  it('第一關掉落速度是其他關的 70%，出字間隔同比例拉長', () => {
+    expect(FALL_MS / fallMsFor(0)).toBeCloseTo(0.7, 2);
+    expect(STAGGER_MS / staggerMsFor(0)).toBeCloseTo(0.7, 2);
+    expect(fallMsFor(1)).toBe(FALL_MS);
+    expect(staggerMsFor(5)).toBe(STAGGER_MS);
+  });
+  it('只差 1～2 個才叫差一點，差很多（含 0 對）叫再試一次', () => {
+    expect(dropEndTitle(1, false)).toBe('過關！');
+    expect(dropEndTitle(0, true)).toBe('全部過關！');
+    expect(dropEndTitle(2, false)).toBe('差一點');
+    expect(dropEndTitle(3, false)).toBe('差一點');
+    expect(dropEndTitle(4, false)).toBe('再試一次');
+    expect(dropEndTitle(ROUND_SIZE, false)).toBe('再試一次');
+  });
+  it('學過不到 4 個時，隨機列寫實際字數', () => {
+    expect(randomRowHint(3)).toBe('用你學過的 3 個字');
+    expect(randomRowHint(4)).toBe('從學過的字抽 4 個');
   });
 });

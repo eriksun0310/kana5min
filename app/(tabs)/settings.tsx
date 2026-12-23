@@ -266,13 +266,13 @@ export default function SettingsScreen() {
               style={[styles.row, { borderBottomWidth: 0 }]}
             >
               <Text style={{ fontSize: 15, color: t.text }}>恢復購買</Text>
-              <Icon name="chevronRight" size={16} color={t.muted} />
+              <Text style={{ fontSize: 14, color: t.muted }}>恢復</Text>
             </Pressable>
           </View>
         </Section>
 
         <Section title="資料">
-          <Card>
+          <Card flat>
             <Text style={{ fontSize: 14, lineHeight: 22, color: t.muted }}>
               學習紀錄只存在這支手機上，不需要註冊帳號。
             </Text>

@@ -10,6 +10,7 @@ import { Card } from './Card';
 import { Icon } from './Icon';
 import { PunShareButton } from './PunShareButton';
 import { PunUnlockSheet } from './PunUnlockSheet';
+import { TextLink } from './TextLink';
 
 export interface PunCardProps {
   kanaId: string;
@@ -101,15 +102,12 @@ export function PunCard({ kanaId, style, compact }: PunCardProps) {
                 <View style={[styles.bar, { width: '52%', backgroundColor: t.track }]} />
               )}
             </View>
-            <View
-              style={[
-                styles.cta,
-                { backgroundColor: t.accentSoft },
-                compact && styles.ctaCompact,
-              ]}
-            >
-              <Text style={[styles.ctaText, { color: t.accentText }]}>解鎖諧音</Text>
-            </View>
+            <TextLink
+              testID="pun-unlock-link"
+              label="解鎖這句諧音 ›"
+              onPress={() => setSheet(true)}
+              style={compact && styles.linkCompact}
+            />
           </View>
         </Card>
       </Pressable>
@@ -122,7 +120,7 @@ const styles = StyleSheet.create({
   cardCompact: { paddingVertical: 12 },
   compactRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8 },
   barsCompact: { flex: 1, marginTop: 0, gap: 7 },
-  ctaCompact: { marginTop: 0, minHeight: 36, paddingHorizontal: 14 },
+  linkCompact: { marginTop: 0 },
   submit: { borderWidth: 1, borderStyle: 'dashed', borderRadius: 16, padding: 14 },
   submitBody: { fontSize: 13, lineHeight: 20, marginTop: 4 },
   submitCta: { marginTop: 10 },

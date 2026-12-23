@@ -1,4 +1,4 @@
-# 全新安裝：清除狀態 → 導覽（略過）→ 歡迎頁選每日目標 → 開始學習 → 到首頁
+# 全新安裝：清除狀態 → 導覽（略過）→ 歡迎頁選每日目標 → 開始第一課 → 離開第一課 → 到首頁
 # 用法：runFlow: { file: common/onboard.yaml, env: { GOAL: '10' } }
 appId: com.ptalk.kana5min
 ---
@@ -17,5 +17,6 @@ appId: com.ptalk.kana5min
     id: goal-${GOAL}
 - tapOn:
     id: start-learning
+- runFlow: exit-flow.yaml
 - assertVisible:
     id: start-today

@@ -1,5 +1,5 @@
 # 畢業畫面：以設定頁的除錯選單（debug-all-done，非深連結）設成全部完成
-# → 首頁自動帶到 C2-21（平假名／片假名各 46）→ 看看下一步 → 導流頁 → 回首頁
+# → 首頁自動帶到 C2-21（平假名／片假名各 46）→ 下一步：背日檢單字 → 導流頁 → 回首頁
 # → 設定頁「畢業紀念」可再次進入 → 回首頁繼續複習。
 appId: com.ptalk.kana5min
 ---
@@ -38,7 +38,7 @@ appId: com.ptalk.kana5min
     visible:
       id: graduate-next
     timeout: 15000
-- assertVisible: 五十音全部學完了
+- assertVisible: 清音全部學完了
 - assertVisible:
     id: graduate-stat-hiragana
     text: "46"
@@ -84,7 +84,7 @@ appId: com.ptalk.kana5min
     visible:
       id: graduate-home
     timeout: 10000
-- assertVisible: 五十音全部學完了
+- assertVisible: 清音全部學完了
 - assertVisible:
     id: graduate-stat-hiragana
     text: "46"

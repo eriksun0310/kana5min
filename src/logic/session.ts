@@ -10,6 +10,9 @@ export type Rng = () => number;
 /** 每次練習預設的新字數 */
 export const NEW_PER_SESSION = 3;
 
+/** 每輪最多帶入的到期複習字數（其餘留到下一輪，避免一次出太多題） */
+export const MAX_REVIEW_PER_ROUND = 20;
+
 export interface DailySession {
   /** 今天要學的新字（依學習順序，最多 3 個） */
   newKanaIds: string[];
@@ -191,8 +194,10 @@ export function shuffle<T>(items: readonly T[], rng: Rng): T[] {
  * 挑 3 個干擾項（同文字、同種類）。優先順序：
  * 1. 已學（含今天的新字）的易混淆字
  * 2. 其他已學的字
- * 3. 還沒學的易混淆字
- * 4. 同種類的其他字
+ * 學過的字不夠時才往下補，選項數不變：
+ * 3. 還沒學的形近（易混淆）字
+ * 4. 還沒學的同行字
+ * 5. 同種類的其他字
  */
 export function pickDistractors(
   target: Kana,
@@ -210,11 +215,16 @@ export function pickDistractors(
   const unknownConf = conf.filter((id) => !known.has(id));
   const rest = pool.filter((k) => !confSet.has(k.id));
   const knownRest = shuffle(rest.filter((k) => known.has(k.id)), rng).map((k) => k.id);
-  const unknownRest = shuffle(rest.filter((k) => !known.has(k.id)), rng).map((k) => k.id);
-  return [...shuffle(knownConf, rng), ...knownRest, ...shuffle(unknownConf, rng), ...unknownRest].slice(
-    0,
-    count,
-  );
+  const unknown = rest.filter((k) => !known.has(k.id));
+  const unknownRow = shuffle(unknown.filter((k) => k.row === target.row), rng).map((k) => k.id);
+  const unknownRest = shuffle(unknown.filter((k) => k.row !== target.row), rng).map((k) => k.id);
+  return [
+    ...shuffle(knownConf, rng),
+    ...knownRest,
+    ...shuffle(unknownConf, rng),
+    ...unknownRow,
+    ...unknownRest,
+  ].slice(0, count);
 }
 
 /**

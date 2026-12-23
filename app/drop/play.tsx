@@ -14,17 +14,21 @@ import Animated, {
 } from 'react-native-reanimated';
 import { DropHowTo, Icon, KanaText, PrimaryButton, Screen, TextLink } from '../../src/components';
 import {
+  COUNTDOWN_FROM,
   MAX_WRONG_TO_PASS,
   ROUND_SIZE,
   availableStages,
   basketColumns,
   basketOrder,
   buildRound,
+  dropEndTitle,
   faceOf,
+  fallMsFor,
   isPassed,
   mistakesOf,
   scoreEvents,
   slotAtPoint,
+  staggerMsFor,
   type DropEvent,
   type DropFace,
   type DropMistake,
@@ -36,16 +40,12 @@ import { useTopPad } from '../../src/theme/layout';
 import { useTheme } from '../../src/theme/useTheme';
 
 const ITEM = 64;
-/** 一個字從最上面掉到最底下要幾毫秒 */
-const FALL_MS = 5500;
 /** 同時最多掉幾個字 */
 const MAX_ACTIVE = 2;
-/** 兩個字出現的最短間隔（毫秒） */
-const STAGGER_MS = 2200;
 /** 放開時手指在籃子上方這麼多像素內也算放進籃子（容錯） */
 const DROP_SLOP = 56;
 
-type Phase = 'tutorial' | 'playing' | 'paused' | 'stageEnd';
+type Phase = 'tutorial' | 'countdown' | 'playing' | 'paused' | 'stageEnd';
 type Flash = { slot: number; kind: 'ok' | 'bad' } | null;
 interface ActiveItem {
   id: number;
@@ -73,6 +73,8 @@ interface FallingItemProps {
   face: DropFace;
   x: number;
   areaH: number;
+  /** 從最上面掉到最底下要幾毫秒 */
+  fallMs: number;
   paused: boolean;
   draggable: boolean;
   rects: SharedValue<number[]>;
@@ -100,10 +102,11 @@ function FallingItem(props: FallingItemProps) {
   /** 從目前位置繼續往下掉（在 UI 執行緒讀位置，剩多少路就花多少比例的時間） */
   const fall = useCallback(() => {
     const total = latest.current.areaH;
+    const fallMs = latest.current.fallMs;
     runOnUI(() => {
       'worklet';
       const remaining = Math.max(0.05, (total - y.value) / (total + ITEM));
-      y.value = withTiming(total, { duration: FALL_MS * remaining, easing: Easing.linear }, (finished) => {
+      y.value = withTiming(total, { duration: fallMs * remaining, easing: Easing.linear }, (finished) => {
         if (finished) runOnJS(callMiss)();
       });
     })();
@@ -246,7 +249,8 @@ export default function DropPlay() {
   const stages = useMemo(() => availableStages(selection, katakanaOn), [selection, katakanaOn]);
 
   const [stageIdx, setStageIdx] = useState(0);
-  const [phase, setPhase] = useState<Phase>(tutorialSeen ? 'playing' : 'tutorial');
+  const [phase, setPhase] = useState<Phase>(tutorialSeen ? 'countdown' : 'tutorial');
+  const [count, setCount] = useState(COUNTDOWN_FROM);
   const [areaH, setAreaH] = useState(0);
   const [items, setItems] = useState<ActiveItem[]>([]);
   const [order, setOrder] = useState<number[]>(() => basketOrder(selection.length, Math.random));
@@ -309,11 +313,11 @@ export default function DropPlay() {
     const { results, confusions } = scoreEvents(s.events, st);
     results.forEach((r) => void recordKanaResult(r.kanaId, r.correct));
     confusions.forEach((c) => void recordConfusion(c.truth, c.picked));
-    // 放錯的字和其他測驗一樣累計到易混淆字組的「最近答錯」次數（練習頁的排序與對比頁的次數）
+    // 放成同組另一個字才累計到易混淆字組的「最近答錯」次數；掉到底的不在 confusions 裡
     const now = Date.now();
-    results
-      .filter((r) => !r.correct)
-      .forEach((r) => void useProgressStore.getState().recordWrongAnswer(r.kanaId, now).catch(() => {}));
+    confusions.forEach(
+      (c) => void useProgressStore.getState().recordWrongAnswer(c.truth, c.picked, now).catch(() => {}),
+    );
   }, [stageIdx, stages]);
 
   const spawnOne = useCallback(() => {
@@ -341,10 +345,10 @@ export default function DropPlay() {
       if (s.active.length === 0) endRound();
       return;
     }
-    if (s.active.length < MAX_ACTIVE && Date.now() - s.lastSpawnAt >= (s.active.length === 0 ? 600 : STAGGER_MS)) {
+    if (s.active.length < MAX_ACTIVE && Date.now() - s.lastSpawnAt >= (s.active.length === 0 ? 600 : staggerMsFor(stageIdx))) {
       spawnOne();
     }
-  }, [endRound, spawnOne]);
+  }, [endRound, spawnOne, stageIdx]);
 
   /** 一個字結束：slot 是放進的籃子（掉到底是 -1） */
   const finishItem = useCallback(
@@ -421,7 +425,8 @@ export default function DropPlay() {
       setOutcome(null);
       setStageIdx(idx);
       setRound((r) => r + 1);
-      setPhase('playing');
+      setCount(COUNTDOWN_FROM);
+      setPhase('countdown');
     },
     [rects, selection.length],
   );
@@ -438,10 +443,20 @@ export default function DropPlay() {
     };
   }, [phase, round, areaH, pump]);
 
+  // 開始前大字倒數 3、2、1，數完才開始掉
+  useEffect(() => {
+    if (phase !== 'countdown') return;
+    const timer = setTimeout(() => {
+      if (count > 1) setCount(count - 1);
+      else setPhase('playing');
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [phase, count]);
+
   // 切到背景自動暫停
   useEffect(() => {
     const sub = AppState.addEventListener('change', (st) => {
-      if (st !== 'active') setPhase((p) => (p === 'playing' ? 'paused' : p));
+      if (st !== 'active') setPhase((p) => (p === 'playing' || p === 'countdown' ? 'paused' : p));
     });
     return () => sub.remove();
   }, []);
@@ -488,7 +503,7 @@ export default function DropPlay() {
             testID="drop-pause"
             accessibilityRole="button"
             accessibilityLabel="暫停"
-            onPress={() => setPhase((p) => (p === 'playing' ? 'paused' : p))}
+            onPress={() => setPhase((p) => (p === 'playing' || p === 'countdown' ? 'paused' : p))}
             style={styles.close}
           >
             <Icon name="close" size={22} color={t.muted} />
@@ -551,6 +566,7 @@ export default function DropPlay() {
               face={stage.fall}
               x={it.x}
               areaH={areaH}
+              fallMs={fallMsFor(stageIdx)}
               paused={phase !== 'playing'}
               draggable={drag}
               rects={rects}
@@ -559,6 +575,14 @@ export default function DropPlay() {
               onMiss={onMiss}
             />
           ))}
+          {phase === 'countdown' ? (
+            // 只蓋掉落區，籃子看得到，倒數時可以先認位置
+            <View style={styles.countdown} pointerEvents="none">
+              <Text testID="drop-countdown" style={[styles.countdownText, { color: t.accentText }]}>
+                {count}
+              </Text>
+            </View>
+          ) : null}
           {message ? (
             <Text testID="drop-message" style={[styles.message, { color: t.wrongText }]}>
               {message}
@@ -592,7 +616,8 @@ export default function DropPlay() {
                 label="開始"
                 onPress={() => {
                   useSettingsStore.getState().setDropTutorialSeen(true);
-                  setPhase('playing');
+                  setCount(COUNTDOWN_FROM);
+                  setPhase('countdown');
                 }}
               />
             </View>
@@ -606,7 +631,15 @@ export default function DropPlay() {
               現在離開的話，這一關不會計分。
             </Text>
             <View style={styles.full}>
-              <PrimaryButton testID="drop-resume" label="繼續" onPress={() => setPhase('playing')} />
+              <PrimaryButton
+                testID="drop-resume"
+                label="繼續"
+                onPress={() => {
+                  // 還沒出任何字（倒數中暫停的）就重新倒數
+                  setCount(COUNTDOWN_FROM);
+                  setPhase(g.current.spawned === 0 ? 'countdown' : 'playing');
+                }}
+              />
               <Pressable testID="drop-howto" accessibilityRole="button" onPress={() => setShowHowto(true)} style={styles.linkBtn}>
                 <Text style={{ color: t.accentText, fontSize: 14, textDecorationLine: 'underline' }}>怎麼玩</Text>
               </Pressable>
@@ -631,7 +664,7 @@ export default function DropPlay() {
               階段 {stageIdx + 1}　{stage.title}
             </Text>
             <Text testID="drop-end-title" style={{ color: t.text, fontSize: 32, fontWeight: '700' }}>
-              {outcome.passed ? (isLast ? '全部過關！' : '過關！') : '差一點'}
+              {dropEndTitle(outcome.wrong, isLast)}
             </Text>
             <Text testID="drop-end-score" style={{ color: t.muted, fontSize: 15 }}>
               答對 {ROUND_SIZE - outcome.wrong} / {ROUND_SIZE}
@@ -685,6 +718,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  countdown: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  countdownText: { fontSize: 96, fontWeight: '700' },
   message: { position: 'absolute', left: 16, right: 16, top: 8, textAlign: 'center', fontSize: 15 },
   baskets: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 12, paddingBottom: 28, paddingTop: 8 },
   basket: { height: 76, borderRadius: 18, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },

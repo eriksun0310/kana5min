@@ -55,11 +55,12 @@ describe('progressStore', () => {
     const repo = createMemoryRepository();
     const store = createProgressStore();
     await store.getState().load(repo);
-    await store.getState().recordWrongAnswer('h-nu', NOW);
-    await store.getState().recordWrongAnswer('h-me', NOW + 1); // 同一組
-    await store.getState().recordWrongAnswer('h-i', NOW); // い 不屬於任何組
+    await store.getState().recordWrongAnswer('h-nu', 'h-me', NOW);
+    await store.getState().recordWrongAnswer('h-me', 'h-nu', NOW + 1); // 同一組
+    await store.getState().recordWrongAnswer('h-me', 'h-no', NOW); // め 選成 の：記 の・め
+    await store.getState().recordWrongAnswer('h-nu', 'h-i', NOW); // 選了別組的字不算
+    await store.getState().recordWrongAnswer('h-nu', '', NOW); // 沒有選（掉到底）不算
     const confusions = store.getState().confusions;
-    // め 同時屬於 ぬ・め 和 の・め，所以兩組都會累計
     expect(confusions).toHaveLength(2);
     expect(confusions.find((c) => c.groupId === 'nume')).toEqual({ groupId: 'nume', wrongCount: 2, updatedAt: NOW + 1 });
     expect(confusions.find((c) => c.groupId === 'nome')?.wrongCount).toBe(1);
@@ -76,7 +77,9 @@ describe('progressStore', () => {
   it('わ・ね・れ 三個字共用同一組的答錯次數', async () => {
     const store = createProgressStore();
     await store.getState().load(createMemoryRepository());
-    for (const id of ['h-wa', 'h-ne', 'h-re']) await store.getState().recordWrongAnswer(id, NOW);
+    for (const [t, p] of [['h-wa', 'h-ne'], ['h-ne', 'h-re'], ['h-re', 'h-wa']]) {
+      await store.getState().recordWrongAnswer(t, p, NOW);
+    }
     expect(store.getState().confusions).toEqual([{ groupId: 'wanere', wrongCount: 3, updatedAt: NOW }]);
   });
 
@@ -95,7 +98,7 @@ describe('progressStore', () => {
     const store = createProgressStore();
     await store.getState().load(repo);
     await store.getState().commitRound({ 'h-a': [true] }, NOW);
-    await store.getState().recordWrongAnswer('h-nu', NOW);
+    await store.getState().recordWrongAnswer('h-nu', 'h-me', NOW);
     const next = [
       { kanaId: 'h-i', level: 3, nextReviewAt: NOW, correctStreak: 3, wrongCount: 0, learnedAt: NOW },
     ];

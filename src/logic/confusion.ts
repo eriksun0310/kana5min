@@ -102,12 +102,17 @@ export function groupsByTab(
   );
 }
 
-/** 某個字答錯時要累計答錯次數的字組（通常 0 或 1 組）。 */
+/**
+ * 把 truthId 選成 pickedId 時要累計答錯次數的字組：兩個字在同一組才算搞混。
+ * 選到別組的字、或沒有選（掉到底）都不算。
+ */
 export function groupsForWrongAnswer(
-  targetKanaId: string,
+  truthId: string,
+  pickedId: string,
   groups: readonly ConfusableGroup[] = confusableGroups,
 ): ConfusableGroup[] {
-  return groups.filter((g) => g.members.includes(targetKanaId));
+  if (!truthId || !pickedId || truthId === pickedId) return [];
+  return groups.filter((g) => g.members.includes(truthId) && g.members.includes(pickedId));
 }
 
 function learnedMembers(group: ConfusableGroup, learned: ReadonlySet<string>): string[] {

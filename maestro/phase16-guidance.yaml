@@ -1,4 +1,4 @@
-# 引導：首頁「今天學…」→ 學完一輪 → 首頁變成「再學 3 個」＋「今天已學」標籤＋「練剛學的字」連結（沒有每日上限，不擋）
+# 引導：首頁「今天學…」→ 學完一輪 → 首頁變成完成狀態＋「還想多學 3 個」「練剛學的字」連結（沒有每日上限，不擋）
 # → 練習頁最上面「練剛學的字」卡 → 練完回結果頁 → 設定 → 幫助與聯絡（常見問題摺疊、聯絡方式、回報問題）。
 appId: com.ptalk.kana5min
 ---
@@ -31,27 +31,23 @@ appId: com.ptalk.kana5min
 - runFlow: common/learn-one-kana.yaml
 - runFlow: common/learn-one-kana.yaml
 - runFlow: common/answer-quiz.yaml
-# 學完新字的結果頁：今天完成了、練剛學的字、自動練習連結
+# 學完新字的結果頁：今天完成了、再練剛學的字連結
 - assertVisible: 今天完成了
 - assertVisible:
     id: result-focus
-- assertVisible: "練剛學的字（あ い う）"
-- assertVisible: "做一份自動練習（10 題）"
+- assertVisible: 再練剛學的字
 - tapOn:
     id: result-home
-# 學完一輪後：標籤、再學 3 個、練剛學的字（あ い う）
-- assertVisible:
-    id: home-learned-tag
-- assertVisible: 今天已學 3 個
-- assertVisible: 再學 3 個
+# 學完一輪後：完成狀態、還想多學 3 個、練剛學的字（あ い う）
+- assertVisible: 今天的新字學完了，明天見
+- assertNotVisible:
+    id: start-today
+- assertVisible: 還想多學 3 個
 - assertVisible: "練剛學的字（あ い う）"
 - assertVisible: "3 / 46"
-- assertVisible:
-    id: home-next-kana
-    text: え
-# 再學不會被擋：按「再學 3 個」再學一輪（え お か），已學變 6
+# 再學不會被擋：按「還想多學 3 個」再學一輪（え お か），已學變 6
 - tapOn:
-    id: start-today
+    id: home-learn-new
 - runFlow: common/learn-one-kana.yaml
 - runFlow: common/learn-one-kana.yaml
 - runFlow: common/learn-one-kana.yaml
@@ -70,7 +66,7 @@ appId: com.ptalk.kana5min
       - tapOn:
           id: result-home
 - assertVisible: "6 / 46"
-- assertVisible: 今天已學 3 個
+- assertVisible: 今天的新字學完了，明天見
 - assertVisible: "練剛學的字（え お か）"
 # 首頁連結：練剛學的字（只出最近一輪的 え お か）
 - tapOn:

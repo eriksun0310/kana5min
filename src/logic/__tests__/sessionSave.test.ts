@@ -1,6 +1,7 @@
 import { toDateKey } from '../progressStats';
 import type { QuizQuestion } from '../session';
 import {
+  exitConfirmMessage,
   hasSessionProgress,
   newQuestionsFirst,
   parseSavedSession,
@@ -87,5 +88,25 @@ describe('sessionSave', () => {
     const none = newQuestionsFirst(qs, 4, new Set(['n1', 'n2']));
     expect(none.hasNew).toBe(false);
     expect(none.questions).toEqual(qs);
+  });
+});
+
+describe('exitConfirmMessage（離開確認框說實話）', () => {
+  const base = {
+    mode: 'daily' as const,
+    phase: 'learn' as const,
+    newKanaIds: ['h-a', 'h-i', 'h-u'],
+    newIndex: 0,
+    answers: {},
+    loanwordAnswers: [],
+  };
+  it('第一個字還沒學完：沒有進度，下次從頭', () => {
+    expect(exitConfirmMessage(base)).toBe('這一輪剛開始，下次會從第一個字重來。');
+  });
+  it('學完一個字或答過題：會幫你存起來', () => {
+    const saved = '做到哪會幫你存起來，之後可以從首頁繼續。';
+    expect(exitConfirmMessage({ ...base, newIndex: 1 })).toBe(saved);
+    expect(exitConfirmMessage({ ...base, phase: 'quiz' })).toBe(saved);
+    expect(exitConfirmMessage({ ...base, mode: 'auto', answers: { 'h-a': [true] } })).toBe(saved);
   });
 });

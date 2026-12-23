@@ -15,6 +15,38 @@ export const MAX_WRONG_TO_PASS = 1;
 export const MIN_PICK = 3;
 export const MAX_PICK = 6;
 
+/** 一個字從最上面掉到最底下的基本時間（毫秒） */
+export const FALL_MS = 5500;
+/** 兩個字出現的基本最短間隔（毫秒） */
+export const STAGGER_MS = 2200;
+/** 第一關的掉落速度（相對於其他關）：慢 30% */
+export const FIRST_STAGE_SPEED = 0.7;
+/** 開始前倒數幾秒 */
+export const COUNTDOWN_FROM = 3;
+/** 超過過關上限幾個以內才叫「差一點」 */
+export const NEAR_MISS_MARGIN = 2;
+
+/** 這一關掉一個字要多久（stageIdx 0 = 第一關）。 */
+export function fallMsFor(stageIdx: number): number {
+  return stageIdx === 0 ? Math.round(FALL_MS / FIRST_STAGE_SPEED) : FALL_MS;
+}
+
+/** 這一關兩個字的出現間隔：跟掉落速度同比例，畫面上的間距才不會變。 */
+export function staggerMsFor(stageIdx: number): number {
+  return stageIdx === 0 ? Math.round(STAGGER_MS / FIRST_STAGE_SPEED) : STAGGER_MS;
+}
+
+/** 一關結束的大標。 */
+export function dropEndTitle(wrong: number, isLastStage: boolean): string {
+  if (isPassed(wrong)) return isLastStage ? '全部過關！' : '過關！';
+  return wrong - MAX_WRONG_TO_PASS <= NEAR_MISS_MARGIN ? '差一點' : '再試一次';
+}
+
+/** 入口「隨機」那一列的說明。 */
+export function randomRowHint(learnedCount: number, n = 4): string {
+  return learnedCount < n ? `用你學過的 ${learnedCount} 個字` : `從學過的字抽 ${n} 個`;
+}
+
 export type DropFace = 'hiragana' | 'katakana' | 'romaji';
 
 export interface DropStage {

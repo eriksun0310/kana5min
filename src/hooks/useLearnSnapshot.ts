@@ -1,6 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { useSessionStore, STEPS_PER_NEW_KANA } from '../store/sessionStore';
+import { estimateQuestionCount, roundProgress, STEPS_PER_NEW_KANA } from '../logic/flowProgress';
+import { MAX_WORDREAD_PER_ROUND, wordReadPool } from '../logic/wordRead';
+import { useSessionStore } from '../store/sessionStore';
 
 export interface LearnSnapshot {
   /** 單獨查看模式（詳情頁進來）：不動 session，返回用 router.back() */
@@ -12,7 +14,7 @@ export interface LearnSnapshot {
   total: number;
   /** 進行中的練習是否存在（非 standalone 時必須為 true） */
   active: boolean;
-  /** 學習流程的進度條：step 為 1（看與聽）、2（筆順）、3（描寫）；分母是全部新字的步驟數 */
+  /** 整輪進度條：step 為 1（看與聽）、2（筆順）、3（描寫）；分母是新字步驟數＋測驗題數 */
   progressAt: (step: 1 | 2 | 3) => number;
 }
 
@@ -30,6 +32,12 @@ export function useLearnSnapshot(): LearnSnapshot {
       index: s.newIndex,
       total: s.newKanaIds.length,
       kanaId: s.newKanaIds[s.newIndex] as string | undefined,
+      questionCount: estimateQuestionCount({
+        newCount: s.newKanaIds.length,
+        reviewCount: s.reviewKanaIds.length,
+        extraCount:
+          wordReadPool(new Set([...s.learnedIds, ...s.newKanaIds])).length > 0 ? MAX_WORDREAD_PER_ROUND : 0,
+      }),
     };
   });
   const standalone = params.standalone === '1' && !!params.id;
@@ -40,6 +48,13 @@ export function useLearnSnapshot(): LearnSnapshot {
     total: snap.total,
     active: snap.active,
     progressAt: (step) =>
-      snap.total > 0 ? (snap.index * STEPS_PER_NEW_KANA + step) / (snap.total * STEPS_PER_NEW_KANA) : 0,
+      snap.total > 0
+        ? roundProgress({
+            newCount: snap.total,
+            learnSteps: snap.index * STEPS_PER_NEW_KANA + step,
+            questionCount: snap.questionCount,
+            answered: 0,
+          })
+        : 0,
   };
 }
