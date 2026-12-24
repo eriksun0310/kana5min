@@ -230,10 +230,21 @@ describe('好笑記憶包諧音梗（puns）', () => {
     expect(punFor('h-ku')).toBe('你是在く（哭）喔？ 🥹');
     expect(punFor('k-ku')).toBe('你是在ク（哭）喔？ 🥹');
     expect(punFor('k-mo')).toBe('上班不要再 モ（摸）魚了！ 🫳 🐟');
-    expect(punFor('k-yu')).toBe('愛老虎ユ！ 🐯');
+    expect(punFor('k-yu')).toBe('愛老虎ユ（油）！ 🐯');
     expect(punFor('h-zu')).toBeUndefined(); // ず 還沒有句子
-    expect(punFor('h-ke')).toContain('け（可）');
-    expect(punFor('k-tsu')).toContain('ツ（刺）');
+    expect(punFor('h-ke')).toContain('け（K）');
+    expect(punFor('k-tsu')).toContain('ツ（足）');
+  });
+
+  it('改過的諧音句（D1）', () => {
+    expect(punFor('h-o')).toBe('お（喔）？你確定欸？ 🤨');
+    expect(punFor('h-ne')).toBe('哪會按ね（餒）？ 🤔💭 （台語）');
+    expect(punFor('h-mu')).toContain('（台語）');
+    expect(punFor('h-chi')).toContain('ち（七）');
+    expect(punFor('h-ja')).toBe('じゃ（吃）飯啦！🍚（台語）');
+    expect(punFor('h-cho')).toContain('ちょ（揪）');
+    expect(punFor('h-nyo')).toContain('にょ（扭）');
+    expect(punFor('h-nya')).toBe('にゃ（ㄋㄧㄚ）～日本的貓這樣叫 🐱');
   });
 
   describe('濁音、半濁音、拗音（VOICED_PUNS）', () => {
@@ -291,7 +302,7 @@ describe('好笑記憶包諧音梗（puns）', () => {
 
   it('hintFor 改由 puns 供應：あ行、か行有，さ行起也有（解鎖與否由 PunCard 決定）', () => {
     expect(hintFor('h-ku')).toBe('你是在く（哭）喔？ 🥹');
-    expect(hintFor('h-ke')).toContain('け（可）');
+    expect(hintFor('h-ke')).toContain('け（K）');
     expect(hintFor('h-zu')).toBeUndefined();
     expect(hintFor('h-sa')).toBe('さ（殺）小？ 🤨 （台語）');
   });

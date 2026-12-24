@@ -231,7 +231,8 @@ export function buildAutoPractice10(
   if (learnedIds.length === 0) return null;
 
   const groups = availableGroups(allProgress).filter((g) => isConfuseEligible(g, learned));
-  const hasWord = wordReadPool(learned).length > 0;
+  const wordPoolSize = wordReadPool(learned).length;
+  const hasWord = wordPoolSize > 0;
   const available: AutoType[] = ['see', 'hear'];
   // 沒有易混淆字組可用（剛開始學）時維持單純的看字選音／聽音選字
   if (groups.length > 0) available.push(...GROUP_GAME_TYPES, 'maskhalf', 'recall');
@@ -285,8 +286,11 @@ export function buildAutoPractice10(
 
   let wordCount = 0;
   for (const type of plan) {
-    if (type === 'wordread') wordCount++;
-    else if (type === 'maskhalf' || type === 'spoterr') {
+    if (type === 'wordread') {
+      // 可出題的詞比配到的名額少時，多出的名額改出看字選音，才湊得滿題數
+      if (wordCount < wordPoolSize) wordCount++;
+      else if (!choice('see') && groups.length > 0) game(GROUP_GAME_TYPES[Math.floor(rng() * GROUP_GAME_TYPES.length)]);
+    } else if (type === 'maskhalf' || type === 'spoterr') {
       if (!extra(type)) choice('see');
     } else if (type === 'recall') {
       // 默寫自我檢查：從已學字挑一個（占用看字選音／聽音選字的名額）

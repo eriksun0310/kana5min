@@ -23,6 +23,8 @@ export interface SavedSession {
   qIndex: number;
   answers: Record<string, boolean[]>;
   loanwordAnswers: boolean[];
+  /** 默寫看過答案的字（舊存檔沒有這欄） */
+  peekedKanaIds?: string[];
   startedAt: number;
   usedMs: number;
   limitMs: number;

@@ -381,7 +381,7 @@
     "id": "w-tanoshii",
     "text": "たのしい",
     "romaji": "tanoshii",
-    "meaning": "開心的",
+    "meaning": "快樂的、好玩的",
     "script": "hiragana"
   },
   {
@@ -682,7 +682,7 @@
     "id": "w-ureshii",
     "text": "うれしい",
     "romaji": "ureshii",
-    "meaning": "開心的",
+    "meaning": "高興的",
     "script": "hiragana"
   },
   {
@@ -1924,7 +1924,7 @@
     "id": "w-ryama",
     "text": "リャマ",
     "romaji": "ryama",
-    "meaning": "羊駝",
+    "meaning": "駱馬（大羊駝）",
     "script": "katakana",
     "note": "「ャ」是拗音，和前一個字合成一個音。"
   },

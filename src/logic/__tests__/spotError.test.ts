@@ -1,7 +1,9 @@
-import { byId } from '../../data';
+import { allWords, byId } from '../../data';
 import { DEV_PLACEHOLDER_WORDS, SPOT_ERROR_IN_PRACTICE } from '../../data/spotErrorWords';
 import {
   SPOT_WORDS_PER_QUESTION,
+  allowedReplacements,
+  isRealWordSwap,
   approvedSpotWords,
   buildDevSpotQuestions,
   buildSpotErrorQuestion,
@@ -99,6 +101,35 @@ describe('buildSpotErrorQuestion', () => {
     const q = buildSpotErrorQuestion(pool, 'hiragana', seededRng(3), new Set(['h-nu', 'h-me', 'h-ru', 'h-ro', 'h-wa', 'h-ne']))!;
     expect(q.kanaId).toBe('h-re');
     expect(buildDevSpotQuestions(pool, seededRng(1))).toHaveLength(4);
+  });
+});
+
+describe('換完不能是另一個真的詞', () => {
+  it('詞庫裡的詞與排除清單', () => {
+    expect(isRealWordSwap('あき', 'あさ')).toBe(true);
+    for (const [a, b] of [
+      ['あおい', 'おおい'], ['あう', 'おう'], ['あめ', 'あの'], ['ほね', 'はね'], ['うま', 'つま'],
+      ['すき', 'むき'], ['ルール', 'レール'], ['つき', 'うき'], ['よむ', 'よす'], ['ワイン', 'ウイン'],
+    ]) {
+      expect(isRealWordSwap(a, b)).toBe(true);
+    }
+    expect(isRealWordSwap('わかる', 'ねかる')).toBe(false);
+    expect(allowedReplacements('ほね', 0)).not.toContain('h-ha');
+  });
+
+  it('用整個詞庫出題，換出來的字串不會是真的詞', () => {
+    const texts = new Set(allWords.map((w) => w.text));
+    for (let seed = 1; seed <= 500; seed++) {
+      for (const script of ['hiragana', 'katakana'] as const) {
+        const q = buildSpotErrorQuestion(allWords, script, seededRng(seed));
+        if (!q) continue;
+        const { words, wordIndex } = q.spot!;
+        const original = allWords.find((w) => w.id === words[wordIndex].wordId)!.text;
+        const shown = words[wordIndex].shown.join('');
+        expect(texts.has(shown)).toBe(false);
+        expect(isRealWordSwap(original, shown)).toBe(false);
+      }
+    }
   });
 });
 

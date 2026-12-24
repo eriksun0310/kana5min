@@ -23,6 +23,12 @@ export interface ResultCopy {
   again: { label: string; target: AgainTarget } | null;
 }
 
+/** 默寫看過標準字才寫出的字，和「自己寫出」分開列；沒有就回傳 null。 */
+export function peekedLine(kanaIds: readonly string[]): string | null {
+  const chars = kanaIds.map((id) => byId(id)?.char).filter((c): c is string => !!c);
+  return chars.length > 0 ? `看答案才寫出：${chars.join('、')}（下次會再出）` : null;
+}
+
 export function resultCopy(input: {
   mode: ResultMode;
   groupId: string | null;

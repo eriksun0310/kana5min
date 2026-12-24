@@ -15,7 +15,7 @@ function boxColors(t: ThemeTokens, type: MoraType) {
   switch (type) {
     case 'long':
     case 'youon':
-      // 長音延長拍、拗音小字：accentSoft 底 + accent 2px 實框
+      // 長音延長拍、拗音：accentSoft 底 + accent 2px 實框
       return { bg: t.accentSoft, border: t.accent, borderStyle: 'solid' as const, text: t.text };
     case 'sokuon':
       // 促音停頓拍：透明底 + accent 2px 虛框，字用 accentText
@@ -25,22 +25,27 @@ function boxColors(t: ThemeTokens, type: MoraType) {
   }
 }
 
-/** 拍數方塊（C2-15～17）：每格一拍，46×52、radius 12、Klee One 24。 */
+/** 拍數方塊（C2-15～17）：每格一拍，46×52、radius 12、Klee One 24。拗音兩個字放同一格，格子略寬、小字較小。 */
 export function MoraBoxes({ moras, plain = false }: MoraBoxesProps) {
   const t = useTheme();
   return (
     <View style={styles.row}>
       {moras.map((m, i) => {
         const c = boxColors(t, plain ? 'normal' : m.type);
+        const [head, small] = [...m.char];
         return (
           <View
             key={`${i}-${m.char}`}
             style={[
               styles.box,
+              small ? styles.wide : null,
               { backgroundColor: c.bg, borderColor: c.border, borderStyle: c.borderStyle },
             ]}
           >
-            <Text style={[styles.char, { color: c.text }]}>{m.char}</Text>
+            <Text style={[styles.char, { color: c.text }]}>
+              {head}
+              {small ? <Text style={styles.small}>{small}</Text> : null}
+            </Text>
           </View>
         );
       })}
@@ -60,5 +65,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  wide: { width: 58 },
   char: { fontFamily: KANA_FONT, fontSize: 24, lineHeight: 30 },
+  small: { fontSize: 20 },
 });

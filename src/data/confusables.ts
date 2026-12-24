@@ -44,7 +44,7 @@ export const confusableGroups: ConfusableGroup[] = [
     label: 'シ・ツ',
     members: ['k-shi', 'k-tsu'],
     script: 'katakana',
-    tip: 'シ 的點橫著排、長筆由下往上挑；ツ 的點直著排、長筆由上往下撇。',
+    tip: 'シ 的兩點在左邊、上下排，長筆由下往上挑；ツ 的兩點在上面、左右排，長筆由上往下撇。',
   },
   {
     id: 'son',

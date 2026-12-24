@@ -2,12 +2,12 @@
 // 這裡不測某個功能，而是測「不管學到哪裡、不管抽到什麼，都不會出現壞題」：
 // 答案在選項裡、選項不重複、同音選項不會讓答案有兩個、鍵盤打得出答案、默寫有筆畫資料、不會丟例外。
 
-import { allKana, byId } from '../../data';
+import { allKana, byId, spokenRomaji } from '../../data';
 import { confusableGroups } from '../../data/confusables';
 import { strokesOf } from '../../data/strokes';
 import type { Progress } from '../../data/types';
 import { buildAutoPractice10, buildQuickConfuse10 } from '../confusion';
-import { defaultLearningOrder, type QuizQuestion } from '../session';
+import { buildQuiz, defaultLearningOrder, makeChoiceQuestion, type QuizQuestion } from '../session';
 import { prog, seededRng } from './testUtils';
 
 const HIRA = defaultLearningOrder('hiragana');
@@ -61,9 +61,8 @@ function checkQuestion(q: QuizQuestion, ctx: string) {
     for (const o of opts) expect(o).toBeDefined();
     // 字形不重複、同一題不會混平假名與片假名（看起來不同音的字才有意義）
     expect(new Set(opts.map((o) => o!.char)).size).toBe(opts.length);
-    // 答案只能有一個：沒有別的選項和答案同音（聽音選字、看字選音才不會有兩個正解）
-    const same = opts.filter((o) => o!.romaji === target!.romaji);
-    expect(same.length).toBe(1);
+    // 答案只能有一個：任兩個選項聽起來都不一樣（聽音選字、看字選音才不會有兩個正解）
+    expect(new Set(opts.map((o) => spokenRomaji(o!.id))).size).toBe(opts.length);
     if (q.type !== 'maskhalf' && q.type !== 'confuse') expect(q.options.length).toBeGreaterThanOrEqual(2);
     if (q.type === 'maskhalf') {
       expect(q.options.length).toBe(4);
@@ -86,7 +85,7 @@ function checkQuestion(q: QuizQuestion, ctx: string) {
     for (const c of cells) counts.set(c, (counts.get(c) ?? 0) + 1);
     expect(new Set(counts.values()).size).toBe(1);
     // 沒有別的字形和目標同音（不然「找出所有 ほ」會有兩種字形都對）
-    const sameSound = [...counts.keys()].filter((c) => byId(c)!.romaji === target!.romaji);
+    const sameSound = [...counts.keys()].filter((c) => spokenRomaji(c) === spokenRomaji(target!.id));
     expect(sameSound.length).toBe(1);
     return;
   }
@@ -109,7 +108,7 @@ function checkQuestion(q: QuizQuestion, ctx: string) {
     const seq = q.sequence!;
     expect(seq.length).toBe(4);
     expect(new Set(seq).size).toBe(4);
-    expect(new Set(seq.map((id) => byId(id)!.romaji)).size).toBe(4);
+    expect(new Set(seq.map((id) => spokenRomaji(id))).size).toBe(4);
     const opts = q.seqOptions!;
     expect(opts.length).toBe(3);
     expect(new Set(opts.map((o) => o.join('|'))).size).toBe(3);
@@ -164,6 +163,38 @@ describe('防呆：自動練習 10 題（各種進度 × 亂數）', () => {
       const qs = buildAutoPractice10(progress, {}, seededRng(seed))!;
       expect(qs.length).toBeGreaterThan(0);
       for (const q of qs) checkQuestion(q, `bad-progress#${seed}`);
+    }
+  });
+});
+
+describe('防呆：同音字不同題', () => {
+  const DAKU = allKana.filter((k) => k.kind === 'dakuon').map((k) => k.id);
+
+  it('每日練習 buildQuiz（各種進度 × 亂數，含濁音）每題都正常', () => {
+    const scenarios = [...learnedScenarios(), { name: 'all+dakuon', ids: [...HIRA, ...KATA, ...DAKU] }];
+    for (const sc of scenarios) {
+      for (let seed = 1; seed <= 20; seed++) {
+        const qs = buildQuiz({ newKanaIds: [], reviewKanaIds: sc.ids, learnedIds: sc.ids }, seededRng(seed));
+        for (const q of qs) checkQuestion(q, `daily-${sc.name}#${seed}`);
+      }
+    }
+  });
+
+  it('お、を（オ、ヲ、じ、ぢ、ず、づ）都已學時，不會出現在同一題', () => {
+    const all = new Set([...HIRA, ...KATA, ...DAKU]);
+    const pairs = [['h-o', 'h-wo'], ['k-o', 'k-wo'], ['h-ji', 'h-di'], ['h-zu', 'h-du'], ['k-ji', 'k-di'], ['k-zu', 'k-du']];
+    for (const [a, b] of pairs) {
+      for (const [target, other] of [[a, b], [b, a]]) {
+        expect(byId(target)).toBeDefined();
+        for (let seed = 1; seed <= 200; seed++) {
+          for (const type of ['see', 'hear'] as const) {
+            const q = makeChoiceQuestion(target, type, all, seededRng(seed))!;
+            expect(q.options).toContain(target);
+            expect(q.options).not.toContain(other);
+            expect(q.options).toHaveLength(4);
+          }
+        }
+      }
     }
   });
 });

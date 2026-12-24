@@ -1,7 +1,7 @@
 // 每日練習的組成與測驗出題（spec 5.1、5.2，docs/architecture.md 第 5 節）。
 // 純函式；隨機一律透過可注入的 rng，方便測試。
 
-import { allKana, byId, byRow, ROW_ORDER, seionOrder } from '../data';
+import { allKana, byId, byRow, ROW_ORDER, seionOrder, spokenRomaji } from '../data';
 import type { Kana, Progress, Script } from '../data/types';
 import { isDue, isLearned } from './srs';
 
@@ -172,6 +172,8 @@ export interface AnswerDetail {
   perKana?: Record<string, boolean>;
   /** 「把 truth 當成 picked」的混淆對 */
   confusions?: { truth: string; picked: string }[];
+  /** 默寫：這題看過答案才寫（不算答對，之後結算頁分開列） */
+  peeked?: boolean;
 }
 
 /** 是否為不屬於任何假名的詞題（只計入答對數，不更新 SRS）。 */
@@ -198,6 +200,7 @@ export function shuffle<T>(items: readonly T[], rng: Rng): T[] {
  * 3. 還沒學的形近（易混淆）字
  * 4. 還沒學的同行字
  * 5. 同種類的其他字
+ * 任兩個選項都不能聽起來一樣（お／を、じ／ぢ、ず／づ）。
  */
 export function pickDistractors(
   target: Kana,
@@ -205,8 +208,9 @@ export function pickDistractors(
   rng: Rng,
   count: number = QUIZ_OPTION_COUNT - 1,
 ): string[] {
+  const sound = spokenRomaji(target.id);
   const pool = allKana.filter(
-    (k) => k.script === target.script && k.kind === target.kind && k.id !== target.id,
+    (k) => k.script === target.script && k.kind === target.kind && spokenRomaji(k.id) !== sound,
   );
   const poolIds = new Set(pool.map((k) => k.id));
   const conf = (target.confusableWith ?? []).filter((id) => poolIds.has(id));
@@ -218,13 +222,23 @@ export function pickDistractors(
   const unknown = rest.filter((k) => !known.has(k.id));
   const unknownRow = shuffle(unknown.filter((k) => k.row === target.row), rng).map((k) => k.id);
   const unknownRest = shuffle(unknown.filter((k) => k.row !== target.row), rng).map((k) => k.id);
-  return [
+  const ordered = [
     ...shuffle(knownConf, rng),
     ...knownRest,
     ...shuffle(unknownConf, rng),
     ...unknownRow,
     ...unknownRest,
-  ].slice(0, count);
+  ];
+  // 干擾項彼此也不能同音
+  const heard = new Set<string>();
+  return ordered
+    .filter((id) => {
+      const s = spokenRomaji(id);
+      if (heard.has(s)) return false;
+      heard.add(s);
+      return true;
+    })
+    .slice(0, count);
 }
 
 /**

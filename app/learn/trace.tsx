@@ -10,12 +10,11 @@ import {
   SecondaryButton,
 } from '../../src/components';
 import { TraceCanvas } from '../../src/components/TraceCanvas';
-import { byId } from '../../src/data';
-import { strokesOf } from '../../src/data/strokes';
+import { byId, mustById } from '../../src/data';
 import { useLearnSnapshot } from '../../src/hooks/useLearnSnapshot';
 import type { Stroke } from '../../src/logic/trace';
 import { canSkipTrace, nextFailCount } from '../../src/logic/traceAttempts';
-import { evaluateTrace } from '../../src/logic/traceShape';
+import { judgeTrace, type TraceJudgement } from '../../src/logic/traceJudge';
 import { confirmExitFlow } from '../../src/nav/exitToHome';
 import { useSessionStore } from '../../src/store/sessionStore';
 import { useTheme } from '../../src/theme/useTheme';
@@ -99,8 +98,7 @@ export default function LearnTrace() {
 
   const onDone = () => {
     if (advancing.current) return;
-    const reference = strokesOf(kana.char)?.strokes ?? [];
-    const result = evaluateTrace(strokesRef.current, reference);
+    const result = judgeTrace(strokesRef.current, kana.char);
     if (devPassRef.current || result.passed) {
       pass();
       return;
@@ -110,8 +108,11 @@ export default function LearnTrace() {
   };
 
   // 失敗：亮起漏掉的筆，已畫的筆保留，讓使用者直接補畫
-  const showFailure = (result: ReturnType<typeof evaluateTrace>) => {
-    if (result.reason === 'too-many') {
+  const showFailure = (result: TraceJudgement) => {
+    if (result.confusedWith) {
+      setMissing([]);
+      setHint(`看起來比較像 ${mustById(result.confusedWith).char}：${result.confusedTip}按「重寫」再描一次`);
+    } else if (result.reason === 'too-many') {
       setMissing([]);
       setHint('畫得太多了，按「重寫」重新描一次');
     } else {
@@ -157,8 +158,7 @@ export default function LearnTrace() {
             strokesRef.current = s;
             if (hint) {
               // 失敗後繼續補畫：重新比對，亮起的線只剩還沒描到的
-              const reference = strokesOf(kana.char)?.strokes ?? [];
-              const r = evaluateTrace(s, reference);
+              const r = judgeTrace(s, kana.char);
               if (r.passed) {
                 setHint(null);
                 setMissing([]);

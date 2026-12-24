@@ -148,6 +148,7 @@ export default function QuizScreen() {
     if (!correct && detail?.picked && question.kanaId) {
       confusions.unshift({ truth: question.kanaId, picked: detail.picked });
     }
+    if (detail?.peeked) store.recordPeeked(question.kanaId);
     if (isLoanwordQuestion(question)) store.recordLoanwordAnswer(correct);
     else if (detail?.perKana) store.recordAnswers(detail.perKana, confusions);
     else store.recordAnswer(question.kanaId, correct, confusions);

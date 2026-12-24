@@ -59,6 +59,21 @@ export function byId(id: string): Kana | undefined {
   return kanaMap.get(id);
 }
 
+/** 音檔實際念出來的音和拼音不同的字（を 用 オ 產生，見 scripts/tts-overrides.json；ぢ／づ 和 じ／ず 同音） */
+const SPOKEN_OVERRIDES: Record<string, string> = {
+  'h-wo': 'o',
+  'k-wo': 'o',
+  'h-di': 'ji',
+  'k-di': 'ji',
+  'h-du': 'zu',
+  'k-du': 'zu',
+};
+
+/** 「聽起來」是什麼音（用拼音表示）：選擇題靠聲音辨認時，不能出現兩個這個值相同的選項。 */
+export function spokenRomaji(kanaId: string): string {
+  return SPOKEN_OVERRIDES[kanaId] ?? kanaMap.get(kanaId)?.romaji ?? '';
+}
+
 /** 與 byId 相同，但找不到時丟錯，用在 id 一定存在的地方。 */
 export function mustById(id: string): Kana {
   const k = kanaMap.get(id);

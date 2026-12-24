@@ -1,8 +1,9 @@
-import { loanwords, wordById } from '../../data';
+import { loanwords, seionOrder, wordById } from '../../data';
 import { readableLoanwords } from '../loanword';
 import {
   buildWordReadQuestion,
   composeRomaji,
+  isSeionOnly,
   pickWordReadDrafts,
   pickWordReadDraftsExact,
   splitMorae,
@@ -73,6 +74,21 @@ describe('buildWordReadQuestion', () => {
       expect(ds.length).toBeLessThanOrEqual(2);
       for (const d of ds) expect(readable.has(d.wordId!)).toBe(true);
     }
+  });
+
+  it('詞池只有清音詞：不含 ー、ッ、小字、濁音、半濁音', () => {
+    for (const t of ['コーヒー', 'ベッド', 'キャ', 'ソファ', 'ガス', 'パン']) expect(isSeionOnly(t)).toBe(false);
+    expect(isSeionOnly('カメラ')).toBe(true);
+    const pool = wordReadPool(seionOrder('katakana').map((k) => k.id));
+    expect(pool.length).toBeGreaterThan(0);
+    for (const w of pool) expect(w.text).not.toMatch(/[ーッャュョァィゥェォ]/);
+    for (const w of pool) expect(w.text.normalize('NFD')).not.toMatch(/[\u3099\u309a]/);
+  });
+
+  it('可讀的詞只有 1 個時，pick 只出 1 題', () => {
+    const ids = ['k-ki', 'k-u', 'k-i'];
+    expect(wordReadPool(ids).map((w) => w.text)).toEqual(['キウイ']);
+    expect(pickWordReadDraftsExact(ids, seededRng(1), 2)).toHaveLength(1);
   });
 
   it('回饋文案：答完才有意思', () => {

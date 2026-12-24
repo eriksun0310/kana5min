@@ -16,6 +16,7 @@ import { byId, exampleWordOf, hiraganaOf, punFor, soundOf, type Kana } from '../
 import { useLearnSnapshot, type LearnSnapshot } from '../../src/hooks/useLearnSnapshot';
 import { confirmExitFlow } from '../../src/nav/exitToHome';
 import { shouldShowRomaji } from '../../src/logic/romaji';
+import { exampleWordNote } from '../../src/logic/wordNote';
 import { useProgressStore } from '../../src/store/progressStore';
 import { useSettingsStore } from '../../src/store/settingsStore';
 import { isCompactHeight } from '../../src/theme/layout';
@@ -150,6 +151,7 @@ function KataIntro({ kana, snap }: IntroProps) {
   const showRomaji = shouldShowRomaji(progress[kana.id], { romajiAutoHide: autoHide });
   const hira = hiraganaOf(kana);
   const word = exampleWordOf(kana);
+  const wordNote = word ? exampleWordNote(word) : undefined;
   // 有諧音卡時畫面要多放一張卡片，大字縮小一點才不會擠到播放鈕
   const hasPun = soundOf(kana.id) !== undefined && punFor(kana.id) !== undefined;
 
@@ -220,6 +222,11 @@ function KataIntro({ kana, snap }: IntroProps) {
                 <Text style={{ fontSize: 13, color: t.muted }}>
                   {word.romaji}・{word.meaning}
                 </Text>
+                {wordNote ? (
+                  <Text testID="kata-word-note" style={{ fontSize: 12, color: t.muted }}>
+                    {wordNote}
+                  </Text>
+                ) : null}
               </View>
               <Pressable
                 testID="play-word"

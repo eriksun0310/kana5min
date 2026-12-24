@@ -1,6 +1,6 @@
 import { seionOrder } from '../../data';
 import type { Progress } from '../../data/types';
-import { resultCopy } from '../resultCopy';
+import { resultCopy, peekedLine } from '../resultCopy';
 
 const NOW = new Date(2026, 10, 2, 15, 0, 0).getTime();
 const order = seionOrder('hiragana').map((k) => k.id);
@@ -52,5 +52,12 @@ describe('resultCopy', () => {
   });
   it('confuse 沒有組 id 時退回自動練習', () => {
     expect(resultCopy({ ...base, mode: 'confuse' }).again?.target).toEqual({ mode: 'auto' });
+  });
+});
+
+describe('peekedLine', () => {
+  it('列出看答案才寫出的字；沒有就不顯示', () => {
+    expect(peekedLine([])).toBeNull();
+    expect(peekedLine(['h-ku', 'h-u'])).toBe('看答案才寫出：く、う（下次會再出）');
   });
 });

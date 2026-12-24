@@ -1,6 +1,8 @@
 // 默寫自我檢查的自動比對：使用者在空白的框裡憑記憶寫字（沒有淡色的字可以描），
 // 所以大小與位置都不準。先把使用者寫的所有筆畫整體縮放、平移到標準字的範圍（等比例、對齊中心），
 // 再用描寫判定（evaluateTrace）逐筆比對。純函式，座標一律是 KanjiVG viewBox（109）。
+import { allKana } from '../data';
+import { strokesOf } from '../data/strokes';
 import { MIN_STROKE_LENGTH, polylineLength, samplePath, type Point, type Stroke } from './trace';
 import { evaluateTrace, type TraceEvaluation } from './traceShape';
 
@@ -30,6 +32,25 @@ export const RECALL_MAX_MEAN = 9;
 
 /** 使用者的字最大邊至少要有標準字的這個比例，太小（只點幾下、畫一小撇）直接當作寫錯。 */
 export const MIN_SIZE_RATIO = 0.35;
+
+/** 默寫的比對條件：已經對齊大小與位置，所以比描寫嚴格，每一筆要更貼近標準寫法，不能多畫也不能漏 */
+const RECALL_OPTIONS = { maxMean: RECALL_MAX_MEAN, maxExtra: 0, allowMiss: 0 };
+
+/**
+ * 靠接筆才對得上時的防線：同樣的筆跡不用接筆就更像另一個字（例如寫了 ろ，接筆版的 ら 也對得上），就不算。
+ */
+function looksLikeAnother(valid: Stroke[], referencePaths: readonly string[], cost: number): boolean {
+  const self = referencePaths.join('|');
+  return allKana.some(({ char }) => {
+    const refs = strokesOf(char)?.strokes;
+    // 不接筆、不多不漏，只有筆數相同的字對得上
+    if (!refs || refs.length !== valid.length || refs.join('|') === self) return false;
+    const normalized = normalizeToReference(valid, refs);
+    if (!normalized) return false;
+    const r = evaluateTrace(normalized, refs, RECALL_OPTIONS);
+    return r.passed && r.cost < cost;
+  });
+}
 
 const validStrokes = (user: readonly Stroke[]) =>
   user.filter((s) => s.length >= 2 && polylineLength(s) >= MIN_STROKE_LENGTH);
@@ -62,6 +83,35 @@ export interface RecallJudgement {
   evaluation?: TraceEvaluation;
 }
 
+/** 默寫這一題要不要算答對：寫對、而且沒看過答案（看答案後照著寫出來不算）。 */
+export function recallScore(verdict: RecallVerdict, peeked: boolean): boolean {
+  return verdict === 'right' && !peeked;
+}
+
+/**
+ * 按「重寫」時：剛剛那次判錯（翻面已經看到標準字），之後照著寫對也算「看答案才寫出」。
+ * 改判成寫對的（verdict 是 right）不受影響。還沒翻面就清畫布時 verdict 是 undefined。
+ */
+export function peekedAfterRetry(peeked: boolean, verdict: RecallVerdict | undefined): boolean {
+  return peeked || verdict === 'wrong';
+}
+
+export interface RecallFeedback {
+  /** wrong = 自己寫了但判錯（紅字）；neutral = 一般文字色；right = 寫對 */
+  tone: 'wrong' | 'neutral' | 'right';
+  text: string;
+}
+
+/** 翻面後的回饋文案。gaveUp = 這次是按「不會寫，看答案」翻面的。 */
+export function recallFeedback(s: { passed: boolean; gaveUp: boolean; peeked: boolean; overridden: boolean }): RecallFeedback {
+  if (s.gaveUp) return { tone: 'neutral', text: '這個字這樣寫，照著淡色的字寫一次看看' };
+  if (!s.passed) {
+    return { tone: 'wrong', text: '看起來寫錯了，亮起來的是漏掉的筆；跟淡色的標準寫法比比看，可以按「重寫」再試一次' };
+  }
+  if (s.peeked) return { tone: 'neutral', text: '照著寫出來了，這題記為「看答案才寫出」' };
+  return { tone: 'right', text: s.overridden ? '好，這題記為寫對' : '寫對了！（跟標準寫法比對）' };
+}
+
 /**
  * 判斷默寫：沒寫任何有效的筆畫（可能在紙上或腦中寫）回傳 'none'，讓使用者自評；
  * 有寫就比對，通過 'right'、沒通過 'wrong'。
@@ -72,7 +122,11 @@ export function judgeRecall(user: readonly Stroke[], referencePaths: readonly st
   const normalized = normalizeToReference(valid, referencePaths);
   // 有寫但太小：算寫錯，每一筆都算漏掉
   if (!normalized) return { verdict: 'wrong', missing: referencePaths.map((_, i) => i) };
-  // 已經對齊大小與位置，所以比描寫嚴格：每一筆要更貼近標準寫法，也不能多畫
-  const evaluation = evaluateTrace(normalized, [...referencePaths], { maxMean: RECALL_MAX_MEAN, maxExtra: 0, allowMiss: 0 });
+  // 連筆（相鄰兩筆接成一筆）也算對
+  const evaluation = evaluateTrace(normalized, [...referencePaths], { ...RECALL_OPTIONS, allowJoined: true });
+  if (evaluation.joined && looksLikeAnother(valid, referencePaths, evaluation.cost)) {
+    // 寫成了別的字：整個字都亮起來
+    return { verdict: 'wrong', missing: referencePaths.map((_, i) => i), evaluation };
+  }
   return { verdict: evaluation.passed ? 'right' : 'wrong', missing: evaluation.missing, evaluation };
 }

@@ -164,10 +164,19 @@ export function wordReadToDraft(q: WordReadQuestion): QuizDraft {
   };
 }
 
-/** 目前已學的片假名能讀、也能出看詞選拼音的詞。 */
+const SEION_CHARS = new Set(
+  allKana.filter((k) => k.script === 'katakana' && k.kind === 'seion').map((k) => k.char),
+);
+
+/** 只由清音組成：沒有 ー、ッ、小字、濁音、半濁音（主線還沒教這些，看詞選拼音不考）。 */
+export function isSeionOnly(text: string): boolean {
+  return [...text].every((c) => SEION_CHARS.has(c));
+}
+
+/** 看詞選拼音的詞池：目前已學的片假名能讀、只用清音組成、也能出題的詞。 */
 export function wordReadPool(learnedIds: Iterable<string>): Word[] {
   const katakanaIds = [...learnedIds].filter((id) => id.startsWith('k-'));
-  return readableLoanwords(katakanaIds).filter(wordReadable);
+  return readableLoanwords(katakanaIds).filter((w) => isSeionOnly(w.text) && wordReadable(w));
 }
 
 /**

@@ -8,7 +8,7 @@ import { shouldAskReminder } from '../src/notifications/reminderPlan';
 import { syncRemindersFromStores, turnOnReminder } from '../src/notifications/syncReminders';
 import { useSettingsStore } from '../src/store/settingsStore';
 import { useSessionStore } from '../src/store/sessionStore';
-import { resultCopy } from '../src/logic/resultCopy';
+import { peekedLine, resultCopy } from '../src/logic/resultCopy';
 import { useTheme } from '../src/theme/useTheme';
 import { useTopPad } from '../src/theme/layout';
 
@@ -54,6 +54,7 @@ export default function ResultScreen() {
     items: summary.items,
   });
   const again = copy.again;
+  const peeked = peekedLine(result.peekedKanaIds);
 
   // 這一輪剛好學完某一行：先看一行學完畫面，再回首頁
   const goHome = () => {
@@ -93,6 +94,11 @@ export default function ResultScreen() {
         <Text testID="result-desc" style={[styles.desc, { color: t.muted }]}>
           {copy.note ?? describe(summary.newCount, summary.reviewCount, summary.correct, summary.total)}
         </Text>
+        {peeked ? (
+          <Text testID="result-peeked" style={[styles.desc, { color: t.text }]}>
+            {peeked}
+          </Text>
+        ) : null}
       </View>
       <View style={styles.stats}>
         <StatCard testID="stat-correct" value={`${summary.correct} / ${summary.total}`} label="答對" />

@@ -1,5 +1,5 @@
 # 諧音五十音 App 檔案
-最後更新：2026-12-23｜版本：1.0.0（app.json）｜Bundle ID：com.ptalk.kana5min（iOS、Android 相同）
+最後更新：2026-12-24｜版本：1.0.0（app.json）｜Bundle ID：com.ptalk.kana5min（iOS、Android 相同）
 
 > 以程式碼為準盤點。商店上架名稱「日文五十音｜白爛諧音記憶法」（`store/app-store.md`），手機上顯示「諧音五十音」（`app.json` name）。
 
@@ -26,18 +26,18 @@
 |---|---|---|---|---|
 | 首次導覽與每日目標 | 首次開啟 3 頁導覽，再選每天練習 3／5／10 分鐘，按「開始第一課」直接進第一個字；設定可重看教學 | 免費 | 兩者 | `app/tour.tsx`、`app/welcome.tsx`、`app/(tabs)/_layout.tsx:14` |
 | 今天（每日學習） | 每輪最多 3 個新字＋到期複習；有到期字時先複習，今天的新字學完後顯示完成狀態與「還想多學 3 個」；顯示進度、連續天數（0 天不顯示）、「練剛學的字」 | 免費 | 兩者 | `app/(tabs)/index.tsx`、`app/learn/index.tsx`、`src/logic/srs.ts` |
-| 學新字：看與聽 | 大字、羅馬拼音、一般／慢速發音（附發音，TTS 預錄）、例字 | 免費 | 兩者 | `app/learn/intro.tsx`、`src/audio/playKana.ts` |
+| 學新字：看與聽 | 大字、羅馬拼音、一般／慢速發音（附發音，TTS 預錄）、例字（片假名新字頁與詳情頁的例字含長音、促音、小字、濁音時附一行說明） | 免費 | 兩者 | `app/learn/intro.tsx`、`src/audio/playKana.ts` |
 | 筆順動畫 | 依 KanjiVG 筆畫資料播放筆順 | 免費 | 兩者 | `app/learn/stroke.tsx`、`src/components/StrokeAnimation.tsx`、`src/data/strokes.json` |
-| 描寫練習 | 在田字格依筆順描寫，系統判定筆畫形狀與順序；學字到小測驗共用一條進度條 | 免費 | 兩者 | `app/learn/trace.tsx`、`src/logic/trace.ts`、`src/logic/traceShape.ts` |
+| 描寫練習 | 在田字格依筆順描寫，系統判定筆畫形狀與順序（接受連筆；描成同組易混淆字會指出差別、要求重描）；學字到小測驗共用一條進度條 | 免費 | 兩者 | `app/learn/trace.tsx`、`src/logic/trace.ts`、`src/logic/traceShape.ts` |
 | 間隔複習（SRS） | 答對升級、答錯 10 分鐘後再出現；羅馬拼音隨熟練度逐步淡出 | 免費 | 兩者 | `src/logic/srs.ts`、`src/logic/romaji.ts` |
-| 測驗題型 | 干擾選項優先從學過的字挑。看字選音、聽音選字、易混淆選擇、找出全部、讀一串、排順序、遮一半猜字、默寫（手寫由系統比對）、看詞選拼音 | 免費 | 兩者 | `src/logic/session.ts:102`、`src/logic/confusion.ts:206`、`app/quiz.tsx` |
+| 測驗題型 | 干擾選項優先從學過的字挑。看字選音、聽音選字、易混淆選擇、找出全部、讀一串、排順序、遮一半猜字、默寫（手寫由系統比對，接受連筆；看過答案不算答對（含判錯後重寫照抄），按看答案不顯示寫錯紅字，判錯時可改判一次）、念一串的題目固定在上方只捲鍵盤、看詞選拼音（只出全部由清音組成的詞）；結算頁另列「看答案才寫出」的字 | 免費 | 兩者 | `src/logic/session.ts:102`、`src/logic/confusion.ts:206`、`app/quiz.tsx` |
 | 讀外來語 | 用已學片假名組成的外來語出題，答完顯示中文意思 | 免費 | 兩者 | `src/logic/loanword.ts`、`src/components/QuizLoanword.tsx` |
 | 五十音表 | 平假名／片假名分頁（清音、濁音半濁音、拗音），點字進詳情看大字、發音、筆順、容易搞混的字 | 免費 | 兩者 | `app/(tabs)/chart.tsx`、`app/kana/[id].tsx` |
 | 自動練習 | 從已學字隨機出題（含易混淆題） | 免費 | 兩者 | `app/(tabs)/practice.tsx`、`src/logic/confusion.ts` |
 | 掉字歸類（遊戲） | 字掉下來拖到對的籃子，六關由易到難（平假名↔拼音、片假名↔拼音、片↔平）；開始前倒數 3、2、1，第一關掉得較慢；可改成點籃子操作 | 免費 | 兩者 | `app/drop/index.tsx`、`app/drop/play.tsx`、`src/logic/dropGame.ts:25` |
 | 易混淆字對比 | 18 組長得像的字，並排比較、快速辨識 10 題；把一個字選成同組的另一個字才累計「最近常搞混」 | 免費（但組內「記憶包諧音」部分付費） | 兩者 | `app/confuse/index.tsx`、`app/confuse/[id].tsx`、`src/data/confusables.ts` |
 | 差異提示 | 易混淆組的記法提示（如 ソ 的紅線）；7 組 | 免費 | 兩者 | `src/data/mnemonics.ts`、`src/components/MnemonicSheet.tsx` |
-| 特殊音教學與練習 | 長音、促音、拗音：拍數方塊＋最小對立詞聽音二選一（每類 6 題） | 免費 | 兩者 | `app/special/[kind].tsx`、`app/special-quiz.tsx`、`src/data/specialSounds.ts` |
+| 特殊音教學與練習 | 長音、促音、拗音：拍數方塊（拗音大字小字合成一格）＋最小對立詞聽音二選一（每類 6 題） | 免費 | 兩者 | `app/special/[kind].tsx`、`app/special-quiz.tsx`、`src/data/specialSounds.ts` |
 | 好笑記憶包（諧音梗） | 每個假名一句中文諧音梗；あ行、か行免費，其餘看獎勵廣告解鎖 3 個讀音，或買斷全部 | 部分付費 | 兩者 | `src/data/puns.ts`、`src/components/PunCard.tsx`、`src/logic/punUnlock.ts`、`app/puns.tsx`、`app/punpack.tsx` |
 | 諧音梗分享 | 把諧音梗做成圖片，透過系統分享面板分享 | 免費（需先解鎖該句） | 兩者 | `src/components/PunShareButton.tsx`、`src/components/PunCard.tsx:42` |
 | 諧音投稿 | 沒有諧音的假名詳情頁顯示提示卡，按下開信（收件人 connect.ptalk@gmail.com，主旨「諧音投稿：假名」，內文只附 App 版本）給我們投稿 | 免費 | 兩者 | `src/components/PunCard.tsx`、`src/logic/help.ts`（`punSubmitMailto`） |
@@ -113,5 +113,5 @@
 
 ## 官網用 JSON
 ```json
-{"id":"kana5min","name":"諧音五十音","tagline":"台灣人專屬的平假名片假名諧音記憶法","language":"jp","stages":["零基礎"],"skills":["認字","手寫","聽力"],"audience":"完全沒學過日文、要從平假名與片假名開始的台灣人；已認得假名的人請改用壽司日檢","features":[{"title":"每日學新字","desc":"每輪 3 個新字，看與聽、筆順動畫、描寫練習，間隔複習幫你記住","paid":false},{"title":"五十音表與發音","desc":"平假名、片假名各 104 個，附一般與慢速發音","paid":false},{"title":"多種測驗與練習","desc":"看字選音、聽音選字、遮一半猜字、默寫、讀外來語、自動練習","paid":false},{"title":"掉字歸類遊戲","desc":"六關由易到難，把掉下來的假名分到正確的籃子","paid":false},{"title":"易混淆字對比","desc":"18 組長得像的字並排比較，搞混時自動累計","paid":false},{"title":"長音、促音、拗音","desc":"拍數方塊加最小對立詞，聽音二選一","paid":false},{"title":"好笑記憶包","desc":"89 句中文諧音梗；あ行、か行免費，其餘看廣告解鎖或買斷","paid":true},{"title":"諧音投稿","desc":"還沒有諧音的字，可以直接寄信投稿你想到的諧音","paid":false},{"title":"每日提醒","desc":"本機通知，練過的日子不打擾","paid":false},{"title":"學完推薦下一款","desc":"學完五十音後推薦壽司日檢，設定頁列出更多 PTalk App 並可開 PTalk 學習地圖","paid":false},{"title":"評分、分享與推廣夥伴","desc":"設定頁可直接給五星好評、推薦給朋友，或加入推廣夥伴計畫賺分潤","paid":false}],"counts":[{"label":"假名","value":208},{"label":"筆順資料","value":151},{"label":"例字與外來語","value":291},{"label":"預錄音檔","value":998},{"label":"易混淆字組","value":18},{"label":"諧音梗","value":89}],"pricing":"免費下載；好笑記憶包可看獎勵廣告逐步解鎖，或一次買斷（價格以商店為準，備用顯示 NT$90）","prev":[],"next":["壽司日檢"],"updated":"2026-12-23"}
+{"id":"kana5min","name":"諧音五十音","tagline":"台灣人專屬的平假名片假名諧音記憶法","language":"jp","stages":["零基礎"],"skills":["認字","手寫","聽力"],"audience":"完全沒學過日文、要從平假名與片假名開始的台灣人；已認得假名的人請改用壽司日檢","features":[{"title":"每日學新字","desc":"每輪 3 個新字，看與聽、筆順動畫、描寫練習，間隔複習幫你記住","paid":false},{"title":"五十音表與發音","desc":"平假名、片假名各 104 個，附一般與慢速發音","paid":false},{"title":"多種測驗與練習","desc":"看字選音、聽音選字、遮一半猜字、默寫、讀外來語、自動練習","paid":false},{"title":"掉字歸類遊戲","desc":"六關由易到難，把掉下來的假名分到正確的籃子","paid":false},{"title":"易混淆字對比","desc":"18 組長得像的字並排比較，搞混時自動累計","paid":false},{"title":"長音、促音、拗音","desc":"拍數方塊加最小對立詞，聽音二選一","paid":false},{"title":"好笑記憶包","desc":"89 句中文諧音梗；あ行、か行免費，其餘看廣告解鎖或買斷","paid":true},{"title":"諧音投稿","desc":"還沒有諧音的字，可以直接寄信投稿你想到的諧音","paid":false},{"title":"每日提醒","desc":"本機通知，練過的日子不打擾","paid":false},{"title":"學完推薦下一款","desc":"學完五十音後推薦壽司日檢，設定頁列出更多 PTalk App 並可開 PTalk 學習地圖","paid":false},{"title":"評分、分享與推廣夥伴","desc":"設定頁可直接給五星好評、推薦給朋友，或加入推廣夥伴計畫賺分潤","paid":false}],"counts":[{"label":"假名","value":208},{"label":"筆順資料","value":151},{"label":"例字與外來語","value":291},{"label":"預錄音檔","value":998},{"label":"易混淆字組","value":18},{"label":"諧音梗","value":89}],"pricing":"免費下載；好笑記憶包可看獎勵廣告逐步解鎖，或一次買斷（價格以商店為準，備用顯示 NT$90）","prev":[],"next":["壽司日檢"],"updated":"2026-12-24"}
 ```

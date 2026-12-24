@@ -15,6 +15,7 @@ import {
 } from '../../src/components';
 import { byId, exampleWordOf } from '../../src/data';
 import { compareAction, counterpartId } from '../../src/logic/counterpart';
+import { exampleWordNote } from '../../src/logic/wordNote';
 import { isCompactHeight, useBottomPad } from '../../src/theme/layout';
 import { useTheme } from '../../src/theme/useTheme';
 
@@ -42,6 +43,7 @@ export default function KanaDetailScreen() {
   }
 
   const word = exampleWordOf(kana);
+  const wordNote = word ? exampleWordNote(word) : undefined;
   const confusable = kana.confusableWith?.[0] ? byId(kana.confusableWith[0]) : undefined;
   // 拗音是兩個字，字級縮小才放得進 260 的田字格
   const glyphSize = [...kana.char].length > 1 ? 110 : 190;
@@ -180,6 +182,11 @@ export default function KanaDetailScreen() {
               <Text style={{ fontSize: 13, color: t.muted }}>
                 {word.romaji}・{word.meaning}
               </Text>
+              {wordNote ? (
+                <Text testID="detail-word-note" style={{ fontSize: 12, color: t.muted }}>
+                  {wordNote}
+                </Text>
+              ) : null}
             </View>
             <Pressable
               testID="play-word"

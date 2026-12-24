@@ -25,6 +25,35 @@ export function replaceablePositions(text: string): number[] {
   return [...text].flatMap((c, i) => (CONFUSABLE.has(c) ? [i] : []));
 }
 
+/** 換完之後是另一個真的詞、但 words.json 裡沒有的組合（原詞→換完）：點「錯字」反而可能被判錯，不出。 */
+const REAL_WORD_SWAPS = new Set([
+  'あおい→おおい',
+  'あう→おう',
+  'あめ→あの',
+  'ほね→はね',
+  'うま→つま',
+  'すき→むき',
+  'ルール→レール',
+  'つき→うき',
+  'よむ→よす',
+  'ワイン→ウイン',
+]);
+
+const WORD_TEXTS = new Set(allWords.map((w) => w.text));
+
+/** 把 original 換成 swapped 之後是不是另一個真的詞（詞庫裡的詞，或上面的清單）。 */
+export function isRealWordSwap(original: string, swapped: string): boolean {
+  return WORD_TEXTS.has(swapped) || REAL_WORD_SWAPS.has(`${original}→${swapped}`);
+}
+
+/** 這個位置可以換成哪些字（排除換完會變成另一個真詞的）。 */
+export function allowedReplacements(text: string, index: number): string[] {
+  const chars = [...text];
+  return (CONFUSABLE.get(chars[index])?.mates ?? []).filter(
+    (id) => !isRealWordSwap(text, chars.map((c, i) => (i === index ? byId(id)!.char : c)).join('')),
+  );
+}
+
 /** 至少 2 個易混淆字的詞才能出題。 */
 export function isSpotEligible(word: Pick<Word, 'text'>): boolean {
   return replaceablePositions(word.text).length >= 2;
@@ -58,12 +87,18 @@ export function buildSpotErrorQuestion(
   if (eligible.length < SPOT_WORDS_PER_QUESTION) return undefined;
   const words = shuffle(eligible, rng).slice(0, SPOT_WORDS_PER_QUESTION);
   // 所有「可被換的位置」均勻抽一個；盡量避開 avoid 的字
-  const spots = words.flatMap((w, wi) => replaceablePositions(w.text).map((ci) => ({ wi, ci })));
+  const spots = words.flatMap((w, wi) =>
+    replaceablePositions(w.text)
+      .filter((ci) => allowedReplacements(w.text, ci).length > 0)
+      .map((ci) => ({ wi, ci })),
+  );
+  if (spots.length === 0) return undefined;
   const fresh = spots.filter((s) => !avoid.has(CONFUSABLE.get([...words[s.wi].text][s.ci])!.id));
   const pickFrom = fresh.length > 0 ? fresh : spots;
   const spot = pickFrom[Math.floor(rng() * pickFrom.length)];
   const original = CONFUSABLE.get([...words[spot.wi].text][spot.ci])!;
-  const replacementId = original.mates[Math.floor(rng() * original.mates.length)];
+  const mates = allowedReplacements(words[spot.wi].text, spot.ci);
+  const replacementId = mates[Math.floor(rng() * mates.length)];
   const replacementChar = byId(replacementId)!.char;
   return {
     kanaId: original.id,

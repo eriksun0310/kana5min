@@ -1,6 +1,6 @@
 import kana from '../../data/kana.json';
 import { strokesOf } from '../../data/strokes';
-import { judgeRecall, normalizeToReference } from '../recallJudge';
+import { judgeRecall, normalizeToReference, peekedAfterRetry, recallFeedback, recallScore } from '../recallJudge';
 import { samplePath, type Point, type Stroke } from '../trace';
 
 const hira = (kana as { char: string; script: string; kind: string }[])
@@ -204,5 +204,36 @@ describe('recallJudge：防呆（手寫不完美、所有易混淆組）', () =>
         expect(['none', 'wrong']).toContain(judgeRecall(j, refsOf(c)).verdict);
       }
     }
+  });
+});
+
+describe('看過標準字之後（peeked）', () => {
+  it('判錯後按重寫：之後寫對也不算答對', () => {
+    const peeked = peekedAfterRetry(false, 'wrong');
+    expect(peeked).toBe(true);
+    expect(recallScore('right', peeked)).toBe(false);
+    // 之後再重寫也不會清掉
+    expect(peekedAfterRetry(peeked, undefined)).toBe(true);
+  });
+
+  it('改判為寫對、或還沒翻面就清畫布：不受影響', () => {
+    expect(peekedAfterRetry(false, 'right')).toBe(false);
+    expect(peekedAfterRetry(false, undefined)).toBe(false);
+  });
+
+  it('回饋文案：看答案用中性語氣；紅字只給自己寫了判錯', () => {
+    const base = { passed: false, gaveUp: false, peeked: false, overridden: false };
+    expect(recallFeedback({ ...base, gaveUp: true, peeked: true })).toEqual({
+      tone: 'neutral',
+      text: '這個字這樣寫，照著淡色的字寫一次看看',
+    });
+    expect(recallFeedback(base).tone).toBe('wrong');
+    expect(recallFeedback({ ...base, peeked: true }).tone).toBe('wrong');
+    expect(recallFeedback({ ...base, passed: true, peeked: true })).toEqual({
+      tone: 'neutral',
+      text: '照著寫出來了，這題記為「看答案才寫出」',
+    });
+    expect(recallFeedback({ ...base, passed: true }).tone).toBe('right');
+    expect(recallFeedback({ ...base, passed: true, overridden: true }).text).toBe('好，這題記為寫對');
   });
 });

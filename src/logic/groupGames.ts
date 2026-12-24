@@ -10,7 +10,7 @@
 //   所以聽到的聲音型態（哪幾個聲音重複）不能用來配對，也沒有「和其他選項差最多」的選項。
 // 測試見 src/logic/__tests__/cheatTest.test.ts。
 
-import { byId } from '../data';
+import { byId, spokenRomaji } from '../data';
 import { confusableGroups, type ConfusableGroup } from '../data/confusables';
 import { shuffle, type QuizDraft, type Rng } from './session';
 
@@ -79,13 +79,15 @@ export function buildFindAllQuestion(
   const clusters: string[][] = [[target, partner]];
   // 同一個字可能同時屬於好幾組（例如 め 在 ぬ・め 和 の・め），格子裡每個字形只能出現一次：已用過的不再放
   const used = new Set<string>(members);
+  // 和目標聽起來一樣的字不能放進格子（聽聲音找，會有兩種字形都算對）
+  const sound = spokenRomaji(target);
   // 最多再加 2 組；字組數不夠就少放
   // 干擾組先挑學過字多的，組內也先挑學過的
   const known = (id: string) => (learned.has(id) ? 1 : 0);
   const knownIn = (g: ConfusableGroup) => resolvedMembers(g).reduce((n, id) => n + known(id), 0);
   for (const g of shuffle(others, rng).sort((a, b) => knownIn(b) - knownIn(a))) {
     if (clusters.length >= 3) break;
-    const free = resolvedMembers(g).filter((id) => !used.has(id));
+    const free = resolvedMembers(g).filter((id) => !used.has(id) && spokenRomaji(id) !== sound);
     if (free.length < 2) continue;
     const pair = shuffle(free, rng).sort((a, b) => known(b) - known(a)).slice(0, 2);
     pair.forEach((id) => used.add(id));
@@ -241,9 +243,19 @@ export function buildSeqQuestion(
         .filter((id) => !members.includes(id)),
     ),
   ];
+  // 一串聲音裡不能有兩個聽起來一樣的字：對調它們的選項念起來相同
+  const heard = new Set([spokenRomaji(target), spokenRomaji(partner)]);
   const known = (id: string) => (learned.has(id) ? 0 : 1);
   // 干擾字優先已學的；最不熟的那個放在「三個選項都一樣」的位置
-  const extras = shuffle(pool, rng).sort((a, b) => known(a) - known(b)).slice(0, 2);
+  const extras = shuffle(pool, rng)
+    .sort((a, b) => known(a) - known(b))
+    .filter((id) => {
+      const s = spokenRomaji(id);
+      if (heard.has(s)) return false;
+      heard.add(s);
+      return true;
+    })
+    .slice(0, 2);
   if (extras.length < 2) return undefined;
   const fixedGlyph = extras[1];
   const rotating = shuffle([target, partner, extras[0]], rng);

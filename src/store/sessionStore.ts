@@ -67,6 +67,8 @@ export interface SessionResultData {
   completedScript: Script;
   before: Progress[];
   after: Progress[];
+  /** 這一輪默寫看過答案才寫的字 */
+  peekedKanaIds: string[];
 }
 
 /** 答完一題後前進的結果：next = 已換下一題；timeup = 時間到（沒有前進，要詢問）；done = 已是最後一題 */
@@ -100,6 +102,8 @@ export interface SessionState {
   answers: Record<string, boolean[]>;
   /** 讀外來語題的對錯（不屬於任何假名，只計入結果頁的答對數，不更新 SRS） */
   loanwordAnswers: boolean[];
+  /** 默寫看過答案的字（該題記為答錯，之後結算頁分開列） */
+  peekedKanaIds: string[];
   startedAt: number;
   /** 目前這一題已作答、還沒按下一題（存檔時要把位置往後算一題，接續才不會重答） */
   qAnswered: boolean;
@@ -140,6 +144,8 @@ export interface SessionState {
   recordAnswer: (kanaId: string, correct: boolean, confusions?: ConfusionPick[]) => void;
   /** 一題有好幾個假名時（念出一串、聽音選字串、找出所有…）：每個假名各自記一筆，整題只算作答一次 */
   recordAnswers: (perKana: Record<string, boolean>, confusions?: ConfusionPick[]) => void;
+  /** 記下默寫看過答案的字；對錯另外由 recordAnswers 記 */
+  recordPeeked: (kanaId: string) => void;
   /** 記錄一題讀外來語的對錯：不更新任何假名的 SRS 與易混淆紀錄 */
   recordLoanwordAnswer: (correct: boolean) => void;
   /** 前進到下一題；已經是最後一題時回傳 false（不動） */
@@ -199,6 +205,7 @@ const empty = {
   qIndex: 0,
   answers: {} as Record<string, boolean[]>,
   loanwordAnswers: [] as boolean[],
+  peekedKanaIds: [] as string[],
   startedAt: 0,
   qAnswered: false,
   usedMs: 0,
@@ -228,6 +235,7 @@ function snapshotOf(s: SessionState, now: number): SavedSession {
     qIndex: s.qAnswered ? s.qIndex + 1 : s.qIndex,
     answers: s.answers,
     loanwordAnswers: s.loanwordAnswers,
+    peekedKanaIds: s.peekedKanaIds,
     startedAt: s.startedAt,
     usedMs: elapsedMs(timerOf(s), now),
     limitMs: s.limitMs,
@@ -408,6 +416,11 @@ export const useSessionStore = create<SessionState>()((set, get) => {
     }
   },
 
+  recordPeeked(kanaId) {
+    // 不在這裡存檔：緊接著的 recordAnswers 會存
+    set((s) => (s.peekedKanaIds.includes(kanaId) ? s : { peekedKanaIds: [...s.peekedKanaIds, kanaId] }));
+  },
+
   recordLoanwordAnswer(correct) {
     set((s) => ({ loanwordAnswers: [...s.loanwordAnswers, correct], qAnswered: true }));
     persist();
@@ -455,6 +468,7 @@ export const useSessionStore = create<SessionState>()((set, get) => {
       qIndex: saved.qIndex,
       answers: saved.answers,
       loanwordAnswers: saved.loanwordAnswers,
+      peekedKanaIds: saved.peekedKanaIds ?? [],
       startedAt: saved.startedAt,
       usedMs: saved.usedMs,
       limitMs: saved.limitMs,
@@ -562,6 +576,7 @@ export const useSessionStore = create<SessionState>()((set, get) => {
         completedScript: rowsScript,
         before,
         after,
+        peekedKanaIds: s.peekedKanaIds,
       };
       set({ result, finishing: false });
       // 這一輪自己寫的存檔隨提交清掉（別的模式寫的存檔不動）

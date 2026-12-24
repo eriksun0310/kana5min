@@ -73,6 +73,21 @@ describe('specialSounds 資料', () => {
     }
   });
 
+  it('拗音的大字和小字合成一拍（びょういん 4 拍、びよういん 5 拍）', () => {
+    expect(specialSounds.youon.pairs.map((p) => [p.plain.moras.length, p.special.moras.length])).toEqual([
+      [5, 4],
+      [3, 2],
+      [3, 2],
+    ]);
+    expect(specialSounds.youon.pairs.map((p) => p.special.moras.find((m) => m.type === 'youon')!.char)).toEqual([
+      'びょ',
+      'じゅ',
+      'りょ',
+    ]);
+    const q = buildSpecialQuestions('youon', () => 0).find((x) => x.answer.wordId === 'w-byouin')!;
+    expect(q.answer.moras.map((m) => m.char)).toEqual(['びょ', 'う', 'い', 'ん']);
+  });
+
   it('詞 id 在所有類別中不重複', () => {
     const ids = allSpecialWords().map((x) => x.word.wordId);
     expect(new Set(ids).size).toBe(ids.length);

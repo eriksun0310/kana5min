@@ -1181,7 +1181,7 @@
     "strokes": 3,
     "exampleWordId": "w-keki",
     "hiraganaId": "h-ke",
-    "diffNote": "跟平假名 け 有點像，但只有一撇、一橫和一個撇折，沒有那條長豎。"
+    "diffNote": "跟平假名 け 有點像，但只有一撇、一橫和一條長撇，沒有那條長豎。"
   },
   {
     "id": "k-ko",
@@ -1232,7 +1232,7 @@
     "strokes": 2,
     "exampleWordId": "w-suki-k",
     "hiraganaId": "h-su",
-    "diffNote": "像把平假名 す 的橫線與圈圈拿掉，只剩下兩筆。"
+    "diffNote": "一個橫折撇加一點，共 2 筆；平假名 す 是一橫加一條打圈的豎。"
   },
   {
     "id": "k-se",
@@ -1283,7 +1283,7 @@
     "strokes": 3,
     "exampleWordId": "w-chizu",
     "hiraganaId": "h-chi",
-    "diffNote": "像漢字「千」少一筆，跟平假名 ち 很像，但全是直線。"
+    "diffNote": "長得像漢字「千」，跟平假名 ち 很像，但全是直線。"
   },
   {
     "id": "k-tsu",
@@ -1466,7 +1466,7 @@
     "strokes": 3,
     "exampleWordId": "w-miruku",
     "hiraganaId": "h-mi",
-    "diffNote": "三條斜線，像三道水波；平假名 み 是帶圈的一筆。"
+    "diffNote": "三條斜線，像三道水波；平假名 み 是 2 筆，第一筆帶一個圈。"
   },
   {
     "id": "k-mu",
@@ -1490,7 +1490,7 @@
     "strokes": 2,
     "exampleWordId": "w-menyu",
     "hiraganaId": "h-me",
-    "diffNote": "兩筆交叉像打叉；平假名 め 有一個圈。"
+    "diffNote": "兩筆交叉像打叉；平假名 め 沒有圈，收尾直接撇出去。"
   },
   {
     "id": "k-mo",

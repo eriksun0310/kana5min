@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useDevAnswer } from '../logic/devAnswerBus';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { playSequence, stopSequence } from '../audio/playSequence';
 import { byId, mustById, seionGrid } from '../data';
 import { scoreReadSeq } from '../logic/groupGames';
 import type { AnswerDetail, QuizQuestion } from '../logic/session';
 import { useSettingsStore } from '../store/settingsStore';
+import { isCompactHeight } from '../theme/layout';
 import { useTheme } from '../theme/useTheme';
 import { PrimaryButton } from './Buttons';
 import { Icon } from './Icon';
@@ -23,9 +24,12 @@ export interface QuizReadSeqProps {
  * 念出一串：給一串假名，從固定的拼音鍵盤依序輸入拼音。
  * 鍵盤依五十音表排版、位置不變，只放已學的字（還沒學的位置留空，整列都空的列不顯示），
  * 所以鍵盤的內容和這一題的答案無關。作答前不播放聲音（會洩漏答案）。
+ * 題目那串字、輸入格和刪除鍵固定在上方，只有鍵盤會捲動（わ行在最下面，捲下去仍看得到題目）。
  */
 export function QuizReadSeq({ question, onAnswered, onNext, isLast }: QuizReadSeqProps) {
   const t = useTheme();
+  // 矮螢幕（iPhone SE）上方固定區縮小，留高度給鍵盤
+  const compact = isCompactHeight(useWindowDimensions().height);
   const slow = useSettingsStore((s) => s.audioSpeed) === 'slow';
   const sequence = question.sequence ?? [];
   const keyIds = question.keyIds ?? [];
@@ -75,78 +79,79 @@ export function QuizReadSeq({ question, onAnswered, onNext, isLast }: QuizReadSe
 
   return (
     <View style={styles.root}>
+      <View style={[styles.prompt, compact ? styles.promptCompact : null]}>
+        <Text testID="quiz-readseq" style={[styles.title, { color: t.muted }]}>
+          念念看，這串怎麼唸？
+        </Text>
+        <KanaText size={compact ? 40 : 52} lineHeightRatio={1.2} style={styles.word} testID="readseq-text">
+          {sequence.map((id) => mustById(id).char).join('')}
+        </KanaText>
+        <View style={styles.slots}>
+          {sequence.map((_, i) => {
+            const c = slotColors(i);
+            return (
+              <View key={i} style={[styles.slot, compact ? styles.slotCompact : null, { borderColor: c.border, backgroundColor: c.bg }]}>
+                <Text style={[styles.slotText, { color: t.text }]}>
+                  {typed[i] ? mustById(typed[i]).romaji : ''}
+                </Text>
+              </View>
+            );
+          })}
+        </View>
+      </View>
+      {!confirmed ? (
+        <View style={styles.tools}>
+          <Pressable
+            testID="readseq-back"
+            accessibilityRole="button"
+            accessibilityLabel="刪除一個"
+            onPress={() => setTyped((s) => s.slice(0, -1))}
+            style={styles.tool}
+          >
+            <Text style={{ fontSize: 14, color: t.muted }}>⌫ 刪除一個</Text>
+          </Pressable>
+          {__DEV__ ? (
+            // 開發版本專用：一鍵填好正確答案，讓 Maestro 不用逐鍵點
+            <Pressable testID="dev-solve" onPress={() => setTyped([...sequence])} style={styles.tool}>
+              <Text style={{ fontSize: 10, color: t.muted }}>dev</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
       <ScrollView
+        testID="readseq-keyboard"
         style={styles.flex}
         contentContainerStyle={styles.content}
         bounces={false}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.prompt}>
-          <Text testID="quiz-readseq" style={[styles.title, { color: t.muted }]}>
-            念念看，這串怎麼唸？
-          </Text>
-          <KanaText size={52} lineHeightRatio={1.2} style={styles.word} testID="readseq-text">
-            {sequence.map((id) => mustById(id).char).join('')}
-          </KanaText>
-          <View style={styles.slots}>
-            {sequence.map((_, i) => {
-              const c = slotColors(i);
-              return (
-                <View key={i} style={[styles.slot, { borderColor: c.border, backgroundColor: c.bg }]}>
-                  <Text style={[styles.slotText, { color: t.text }]}>
-                    {typed[i] ? mustById(typed[i]).romaji : ''}
-                  </Text>
-                </View>
-              );
-            })}
-          </View>
-        </View>
         {!confirmed ? (
-          <>
-          <View style={styles.tools}>
-            <Pressable
-              testID="readseq-back"
-              accessibilityRole="button"
-              accessibilityLabel="刪除一個"
-              onPress={() => setTyped((s) => s.slice(0, -1))}
-              style={styles.tool}
-            >
-              <Text style={{ fontSize: 14, color: t.muted }}>⌫ 刪除一個</Text>
-            </Pressable>
-            {__DEV__ ? (
-              // 開發版本專用：一鍵填好正確答案，讓 Maestro 不用逐鍵點
-              <Pressable testID="dev-solve" onPress={() => setTyped([...sequence])} style={styles.tool}>
-                <Text style={{ fontSize: 10, color: t.muted }}>dev</Text>
-              </Pressable>
-            ) : null}
+          <View style={styles.keyboard}>
+            {rows.map((row, r) => (
+              <View key={r} style={styles.keyRow}>
+                {row.map((id, c) =>
+                  id ? (
+                    <Pressable
+                      key={c}
+                      testID={`key-${mustById(id).romaji}`}
+                      accessibilityRole="button"
+                      accessibilityLabel={mustById(id).romaji}
+                      disabled={confirmed}
+                      onPress={() => press(id)}
+                      style={({ pressed }) => [
+                        styles.key,
+                        { borderColor: t.line, backgroundColor: t.surface, opacity: pressed ? 0.7 : 1 },
+                      ]}
+                    >
+                      <Text style={[styles.keyText, { color: t.text }]}>{mustById(id).romaji}</Text>
+                    </Pressable>
+                  ) : (
+                    <View key={c} style={[styles.key, { borderColor: 'transparent' }]} />
+                  ),
+                )}
+              </View>
+            ))}
           </View>
-        <View style={styles.keyboard}>
-          {rows.map((row, r) => (
-            <View key={r} style={styles.keyRow}>
-              {row.map((id, c) =>
-                id ? (
-                  <Pressable
-                    key={c}
-                    testID={`key-${mustById(id).romaji}`}
-                    accessibilityRole="button"
-                    accessibilityLabel={mustById(id).romaji}
-                    disabled={confirmed}
-                    onPress={() => press(id)}
-                    style={({ pressed }) => [
-                      styles.key,
-                      { borderColor: t.line, backgroundColor: t.surface, opacity: pressed ? 0.7 : 1 },
-                    ]}
-                  >
-                    <Text style={[styles.keyText, { color: t.text }]}>{mustById(id).romaji}</Text>
-                  </Pressable>
-                ) : (
-                  <View key={c} style={[styles.key, { borderColor: 'transparent' }]} />
-                ),
-              )}
-            </View>
-          ))}
-        </View>
-          </>
         ) : null}
       </ScrollView>
       <View style={styles.bottom}>
@@ -191,8 +196,9 @@ export function QuizReadSeq({ question, onAnswered, onNext, isLast }: QuizReadSe
 const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
-  content: { flexGrow: 1 },
+  content: { flexGrow: 1, paddingBottom: 4 },
   prompt: { paddingTop: 18, paddingHorizontal: 24, alignItems: 'center', gap: 6 },
+  promptCompact: { paddingTop: 8, gap: 4 },
   title: { fontSize: 15 },
   word: { letterSpacing: 6, textAlign: 'center' },
   slots: { flexDirection: 'row', gap: 6, paddingTop: 4 },
@@ -205,8 +211,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  slotCompact: { height: 38 },
   slotText: { fontSize: 18, fontWeight: '700' },
-  keyboard: { paddingTop: 14, paddingHorizontal: 20, gap: 6 },
+  keyboard: { paddingTop: 8, paddingHorizontal: 20, gap: 6 },
   keyRow: { flexDirection: 'row', gap: 6 },
   key: { flex: 1, height: 42, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   keyText: { fontSize: 16, fontWeight: '600' },

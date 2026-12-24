@@ -5,7 +5,7 @@ export type SpecialKind = 'long' | 'sokuon' | 'youon';
 
 export const SPECIAL_KINDS: SpecialKind[] = ['long', 'sokuon', 'youon'];
 
-/** 拍的種類：normal 一般、long 長音延長拍、sokuon 促音停頓拍、youon 拗音小字 */
+/** 拍的種類：normal 一般、long 長音延長拍、sokuon 促音停頓拍、youon 拗音（大字＋小字合成一拍，char 是兩個字） */
 export type MoraType = 'normal' | 'long' | 'sokuon' | 'youon';
 
 export interface Mora {
@@ -115,15 +115,15 @@ export const specialSounds: Record<SpecialKind, SpecialInfo> = {
     pairs: [
       {
         plain: word('w-biyouin', 'び よ う い ん'),
-        special: word('w-byouin', 'び ょ:youon う い ん'),
+        special: word('w-byouin', 'びょ:youon う い ん'),
       },
       {
         plain: word('w-jiyuu', 'じ ゆ う'),
-        special: word('w-juu', 'じ ゅ:youon う'),
+        special: word('w-juu', 'じゅ:youon う'),
       },
       {
         plain: word('w-riyou', 'り よ う'),
-        special: word('w-ryou', 'り ょ:youon う'),
+        special: word('w-ryou', 'りょ:youon う'),
       },
     ],
   },

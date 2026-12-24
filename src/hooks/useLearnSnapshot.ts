@@ -35,8 +35,7 @@ export function useLearnSnapshot(): LearnSnapshot {
       questionCount: estimateQuestionCount({
         newCount: s.newKanaIds.length,
         reviewCount: s.reviewKanaIds.length,
-        extraCount:
-          wordReadPool(new Set([...s.learnedIds, ...s.newKanaIds])).length > 0 ? MAX_WORDREAD_PER_ROUND : 0,
+        extraCount: Math.min(wordReadPool(new Set([...s.learnedIds, ...s.newKanaIds])).length, MAX_WORDREAD_PER_ROUND),
       }),
     };
   });
